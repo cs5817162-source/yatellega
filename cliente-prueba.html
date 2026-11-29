@@ -164,7 +164,13 @@
   .dato b { letter-spacing:.5px; text-align:right; }
   .dato-n { display:block; color:var(--m); margin-top:8px; font-size:12px; }
   .ay-wa { display:block; text-align:center; text-decoration:none; background:#16A34A; color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; margin-bottom:6px; }
-  #nc-ok, #cl-ok, #ay-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .cl-tabs { display:flex; gap:6px; background:#F1EFE8; border-radius:12px; padding:4px; margin-bottom:6px; }
+  .ped .cl-tabs button { flex:1; margin:0; border:0; background:transparent; border-radius:9px; padding:9px 6px; font-size:14px; font-weight:700; color:var(--m); cursor:pointer; font-family:inherit; }
+  .ped .cl-tabs button.on { background:#fff; color:var(--n); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .ped .olv { border:0; background:transparent; color:var(--n); margin:8px 0 0; padding:4px 0; }
+  .cl-links { display:flex; justify-content:space-between; }
+  #cl-cod { font-size:24px !important; letter-spacing:8px; text-align:center; }
+  #nc-ok, #cl-ok, #cl-conf, #cl-rec, #ay-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .nueva-c input { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; margin:4px 0 8px; font-family:inherit; }
   .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
@@ -314,12 +320,32 @@
         <!-- Cada seccion va cerrada y se abre con un clic -->
         <button type="button" class="hist-b" data-sec="datos"><span>👤 Mis datos</span><i>▾</i></button>
         <div class="ped sec" id="datos" style="display:none"></div>
-        <button type="button" class="hist-b" data-sec="clave-f"><span>🔒 Cambiar mi contraseña</span><i>▾</i></button>
+        <button type="button" class="hist-b" data-sec="clave-f"><span>🔒 Gestión de contraseña</span><i>▾</i></button>
         <div class="ped sec" id="clave-f" style="display:none">
-          <label for="cl-1">Contraseña nueva</label><input type="password" id="cl-1" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
-          <label for="cl-2">Repítela</label><input type="password" id="cl-2" autocomplete="new-password" placeholder="La misma contraseña">
-          <button type="button" class="cal-ok" id="cl-ok">Guardar contraseña</button>
-          <div class="cal-err" id="cl-msg"></div>
+          <div class="cl-tabs"><button type="button" class="on" data-cltab="cambiar">Cambiar contraseña</button><button type="button" data-cltab="recuperar">Recuperar (la olvidé)</button></div>
+          <!-- Cambiar: paso 1 (datos) y paso 2 (codigo del correo) -->
+          <div id="cl-cambiar">
+            <div id="cl-p1">
+              <label for="cl-act">Contraseña actual</label><input type="password" id="cl-act" autocomplete="current-password" placeholder="La que usas para entrar">
+              <label for="cl-cel">Últimos 4 dígitos de tu celular</label><input type="tel" id="cl-cel" inputmode="numeric" maxlength="4" placeholder="Ej. 4567" autocomplete="off">
+              <label for="cl-1">Contraseña nueva</label><input type="password" id="cl-1" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+              <label for="cl-2">Repite la contraseña nueva</label><input type="password" id="cl-2" autocomplete="new-password" placeholder="La misma contraseña">
+              <button type="button" class="cal-ok" id="cl-ok">Continuar</button>
+            </div>
+            <div id="cl-p2" style="display:none">
+              <p style="margin:4px 0 8px">Te enviamos un <b>código de 6 números</b> a <b id="cl-correo"></b>. Escríbelo aquí para confirmar el cambio. Mira también en spam.</p>
+              <label for="cl-cod">Código del correo</label><input type="tel" id="cl-cod" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+              <button type="button" class="cal-ok" id="cl-conf">Confirmar cambio</button>
+              <div class="cl-links"><button type="button" class="olv" id="cl-reenv">Reenviar código</button><button type="button" class="olv" id="cl-atras">Volver</button></div>
+            </div>
+            <div class="cal-err" id="cl-msg"></div>
+          </div>
+          <!-- Recuperar: enlace al correo -->
+          <div id="cl-recuperar" style="display:none">
+            <p style="margin:4px 0 8px">¿No recuerdas tu contraseña? Te enviamos un enlace a <b id="cl-correo2"></b> para crear una nueva.</p>
+            <button type="button" class="cal-ok" id="cl-rec">Enviar enlace a mi correo</button>
+            <div class="cal-err" id="cl-rmsg"></div>
+          </div>
         </div>
         <button type="button" class="hist-b" data-sec="ayuda-f"><span>🆘 Ayuda</span><i>▾</i></button>
         <div class="ped sec" id="ayuda-f" style="display:none">
@@ -506,11 +532,75 @@
     }, function () { $('ay-ok').disabled = false; msg.textContent = 'No se pudo enviar. Revisa tu internet.'; });
   };
 
+  // ---------- Gestión de contraseña ----------
+  // Cambiar: 1) contraseña actual + últimos 4 del celular + nueva dos veces,
+  //          2) código de 6 números que Supabase manda al correo (reauthenticate).
+  // Recuperar: enlace al correo, como en "¿Olvidaste tu contraseña?".
+  function clMsg(t, bien) { var m = $('cl-msg'); m.style.color = bien ? '#166534' : ''; m.textContent = t; }
+  function clPaso(n) { $('cl-p1').style.display = n === 1 ? 'block' : 'none'; $('cl-p2').style.display = n === 2 ? 'block' : 'none'; }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-cltab]'); if (!t) return;
+    document.querySelectorAll('[data-cltab]').forEach(function (b) { b.classList.toggle('on', b === t); });
+    $('cl-cambiar').style.display = t.dataset.cltab === 'cambiar' ? 'block' : 'none';
+    $('cl-recuperar').style.display = t.dataset.cltab === 'recuperar' ? 'block' : 'none';
+  });
+  function pedirCodigo(btn) {
+    btn.disabled = true;
+    return sb.auth.reauthenticate().then(function (r) {
+      btn.disabled = false;
+      if (r.error) { clMsg(/rate|seconds/i.test(r.error.message || '') ? 'Espera un momento antes de pedir otro código.' : 'No se pudo enviar el código. Inténtalo de nuevo.'); return false; }
+      return true;
+    }, function () { btn.disabled = false; clMsg('No se pudo enviar el código. Revisa tu internet.'); return false; });
+  }
   $('cl-ok').onclick = function () {
-    guardarClave($('cl-1').value, $('cl-2').value, $('cl-msg'), $('cl-ok'), function () {
-      $('cl-1').value = $('cl-2').value = '';
-      $('cl-msg').style.color = '#166534'; $('cl-msg').textContent = '¡Listo! Tu contraseña quedó cambiada.';
-    });
+    var act = $('cl-act').value, cel = $('cl-cel').value.replace(/\D/g, ''), a = $('cl-1').value, b = $('cl-2').value;
+    var fin = String((cli && cli.celular) || '').replace(/\D/g, '').slice(-4);
+    if (!act) { clMsg('Escribe tu contraseña actual.'); return; }
+    if (cel.length !== 4) { clMsg('Escribe los últimos 4 dígitos de tu celular.'); return; }
+    if (a.length < 6) { clMsg('La contraseña nueva debe tener mínimo 6 caracteres.'); return; }
+    if (a !== b) { clMsg('Las dos contraseñas nuevas no son iguales.'); return; }
+    if (a === act) { clMsg('La contraseña nueva debe ser distinta de la actual.'); return; }
+    if (cel !== fin) { clMsg('Los últimos 4 dígitos no coinciden con el celular de tu cuenta.'); return; }
+    clMsg('Revisando…'); $('cl-ok').disabled = true;
+    // La contraseña actual se comprueba entrando de nuevo con ella
+    sb.auth.signInWithPassword({ email: user.email, password: act }).then(function (r) {
+      $('cl-ok').disabled = false;
+      if (r.error) { clMsg(/rate|many/i.test(r.error.message || '') ? 'Demasiados intentos. Espera unos minutos.' : 'La contraseña actual no es correcta.'); return; }
+      clMsg('Enviando el código a tu correo…');
+      pedirCodigo($('cl-ok')).then(function (ok) {
+        if (!ok) return;
+        $('cl-correo').textContent = taparCorreo(user.email); $('cl-cod').value = '';
+        clPaso(2); clMsg('');
+      });
+    }, function () { $('cl-ok').disabled = false; clMsg('No se pudo revisar. Revisa tu internet.'); });
+  };
+  $('cl-conf').onclick = function () {
+    var cod = $('cl-cod').value.replace(/\D/g, '');
+    if (cod.length !== 6) { clMsg('El código tiene 6 números.'); return; }
+    $('cl-conf').disabled = true; clMsg('Guardando…');
+    sb.auth.updateUser({ password: $('cl-1').value, nonce: cod }).then(function (r) {
+      $('cl-conf').disabled = false;
+      if (r.error) {
+        var m = r.error.message || '';
+        clMsg(/nonce|otp|expired|invalid/i.test(m) ? 'El código no es correcto o ya venció. Pide otro.' : /different|same/i.test(m) ? 'Esa ya es tu contraseña. Escribe una distinta.' : errMsg(r.error));
+        return;
+      }
+      ['cl-act', 'cl-cel', 'cl-1', 'cl-2', 'cl-cod'].forEach(function (i) { $(i).value = ''; });
+      clPaso(1); clMsg('¡Listo! Tu contraseña quedó cambiada.', true);
+    }, function () { $('cl-conf').disabled = false; clMsg('No se pudo guardar. Revisa tu internet.'); });
+  };
+  $('cl-reenv').onclick = function () {
+    clMsg('Enviando otro código…');
+    pedirCodigo($('cl-reenv')).then(function (ok) { if (ok) clMsg('Te enviamos otro código.', true); });
+  };
+  $('cl-atras').onclick = function () { clPaso(1); clMsg(''); };
+  $('cl-rec').onclick = function () {
+    var m = $('cl-rmsg'); m.style.color = ''; m.textContent = 'Enviando…'; $('cl-rec').disabled = true;
+    sb.auth.resetPasswordForEmail(user.email, { redirectTo: location.origin + location.pathname }).then(function (r) {
+      $('cl-rec').disabled = false;
+      if (r.error) { m.textContent = /rate|seconds/i.test(r.error.message || '') ? 'Ya te mandamos un correo hace poco. Espera un rato.' : errMsg(r.error); return; }
+      m.style.color = '#166534'; m.textContent = 'Listo. Abre el enlace que te llegó al correo (mira también en spam).';
+    }, function () { $('cl-rec').disabled = false; m.textContent = 'No se pudo enviar. Revisa tu internet.'; });
   };
 
   entrar($('auth'), '<span style="color:#E8590C">Ya</span>Te<span style="color:#E8590C">Llega</span> · Pedir moto', function (u) {
@@ -1286,6 +1376,7 @@
     iniciarMapa();
     cargarTarifas();
     ponerAyudaWa();
+    $('cl-correo2').textContent = taparCorreo(user.email);
     // Datos tapados, como en los bancos: solo una pista para que el dueño los reconozca
     $('datos').innerHTML = '<div class="dato"><span>Nombre</span><b>' + esc(taparNombre(cli.nombre)) + '</b></div>' +
       '<div class="dato"><span>Celular</span><b>' + esc(taparCelular(cli.celular)) + '</b></div>' +
