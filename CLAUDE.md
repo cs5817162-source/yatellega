@@ -89,6 +89,13 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
   cliente dueño). El conductor ve su promedio con `mi_calificacion`; el panel
   las ve todas (promedios y calificaciones bajas en Resumen).
 
+### Historial del cliente (script 16)
+
+- `pedidos.oculto_cliente`: el cliente "elimina" un pedido terminado (o todo
+  su historial) con `ocultar_historial(p_id)` (`null` = todo). No se borra
+  nada: el panel y las cuentas lo siguen viendo. La app del cliente filtra
+  `oculto_cliente = false`.
+
 ### Cómo cambiar la base de datos
 
 1. Avisar al dueño y esperar su OK.
