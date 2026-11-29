@@ -142,6 +142,9 @@
   #curso .fent img { width:100%; border-radius:12px; margin-top:8px; }
   .otro-b, .volver-b { display:block; width:100%; margin:6px 0 4px; border:1.5px solid var(--n); color:var(--n); background:#fff; border-radius:12px; padding:11px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
   .volver-b { background:var(--c); margin-bottom:12px; }
+  .hist-b { display:flex; justify-content:space-between; align-items:center; width:100%; margin:4px 0 10px; border:1px solid #E5E7EB; background:#F9FAFB; color:var(--g); border-radius:12px; padding:13px 14px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .hist-b i { font-style:normal; color:var(--n); font-size:16px; }
+  .hist-b.ab { border-color:var(--n); background:var(--c); }
   .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
   .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -1575,6 +1578,7 @@
   // Se muestra el pedido activo mas reciente, o el recien entregado (hasta 3 horas)
   // mientras el cliente no toque "Pedir otro mandado".
   var focoId = null;            // pedido que se muestra en la pantalla Pedir
+  var histAbierto = false;      // el historial de Mis pedidos empieza cerrado
   var verForm = false;          // el cliente quiere ver el formulario aunque tenga un pedido en curso
   function leerCerrados() { try { return JSON.parse(localStorage.getItem('ytl-cerrados')) || []; } catch (e) { return []; } }
   function cerrarFoco(id) {
@@ -1641,8 +1645,11 @@
     var resto = ps.filter(function (p) { return !foco || p.id !== foco.id; });
     var aviso = foco ? '<div class="ped-mini"><b>' + esc(ETQ[foco.estado] || foco.estado) + '</b> · ' + esc(SNOM[foco.servicio] || foco.servicio) +
       ' · ' + fmt(foco.precio_cop) + '<br><button type="button" data-irpedir="1">Ver mi pedido</button></div>' : '';
+    // El historial va cerrado: se despliega con un clic
     if (!resto.length) { l.innerHTML = aviso || '<div class="vacio">Todavía no tienes pedidos.</div>'; }
-    else l.innerHTML = aviso + resto.map(function (p) { return tarjeta(p, cods, false); }).join('');
+    else l.innerHTML = aviso +
+      '<button type="button" class="hist-b' + (histAbierto ? ' ab' : '') + '" data-hist="1"><span>Historial de pedidos (' + resto.length + ')</span><i>' + (histAbierto ? '▴' : '▾') + '</i></button>' +
+      '<div id="hist"' + (histAbierto ? '' : ' style="display:none"') + '>' + resto.map(function (p) { return tarjeta(p, cods, false); }).join('') + '</div>';
     // Celular del conductor: solo mientras el pedido esta en curso (lo decide el servidor)
     ps.filter(function (p) { return activo(p) && p.motero_id && !contactos[p.id]; }).forEach(function (p) {
       sb.rpc('contacto_pedido', { p_id: p.id }).then(function (r) {
@@ -1723,6 +1730,13 @@
       if (fid) cerrarFoco(fid);
       verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return;
     }
+    var hb = e.target.closest && e.target.closest('[data-hist]');
+    if (hb) {
+      histAbierto = !histAbierto;
+      $('hist').style.display = histAbierto ? 'block' : 'none';
+      hb.classList.toggle('ab', histAbierto); hb.querySelector('i').textContent = histAbierto ? '▴' : '▾';
+      return;
+    }
     if (e.target.closest && e.target.closest('[data-irpedir]')) { verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return; }
     var ok = e.target.closest && e.target.closest('[data-calok]');
     if (ok) {
@@ -1786,7 +1800,7 @@
     document.querySelectorAll('.pag').forEach(function (p) { p.classList.remove('on'); });
     $('p-' + t).classList.add('on');
     vistaSeg();
-    if (t === 'pedidos') cargarPedidos();
+    if (t === 'pedidos') { histAbierto = false; cargarPedidos(); }
   }
   document.querySelectorAll('nav button').forEach(function (b) {
     b.addEventListener('click', function () { irA(b.dataset.t); });
