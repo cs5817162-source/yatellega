@@ -96,6 +96,14 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
   nada: el panel y las cuentas lo siguen viendo. La app del cliente filtra
   `oculto_cliente = false`.
 
+### Mesa de ayuda (script 17)
+
+- `pedir_ayuda(tipo, detalle, pedido)`: el cliente manda un mensaje que
+  entra en `incidencias` como "Ayuda: …" con `cliente_id`; máximo 5 en 24 h.
+  El cliente no lee incidencias. El panel muestra llamar/WhatsApp.
+- El botón de WhatsApp de ayuda sale solo si `AYUDA_WA` (en
+  `cliente-prueba.html`) tiene un número de Ya te llega (no personal).
+
 ### Cómo cambiar la base de datos
 
 1. Avisar al dueño y esperar su OK.
