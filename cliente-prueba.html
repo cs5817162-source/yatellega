@@ -142,6 +142,7 @@
   #curso .fent img { width:100%; border-radius:12px; margin-top:8px; }
   .otro-b, .volver-b { display:block; width:100%; margin:6px 0 4px; border:1.5px solid var(--n); color:var(--n); background:#fff; border-radius:12px; padding:11px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
   .volver-b { background:var(--c); margin-bottom:12px; }
+  .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
   .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
   .ped button { margin-top:8px; border:1.5px solid #B91C1C; color:#B91C1C; background:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
@@ -1585,12 +1586,13 @@
     var act = ps.filter(activo)[0];
     if (act) return act;
     var ent = ps[0];
-    if (ent && ent.estado === 'entregado' && cerrados.indexOf(ent.id) < 0 &&
+    if (ent && ent.estado === 'entregado' && cerrados.indexOf(ent.id) < 0 && !califs[ent.id] &&
         Date.now() - new Date(ent.actualizado_en || ent.creado_en).getTime() < 3 * 3600000) return ent;
     return null;
   }
   function mostrarFoco(foco) {
     var hay = !!foco, form = !hay || verForm;
+    $('curso').querySelector('h1').textContent = (hay && foco.estado === 'entregado') ? '¡Tu pedido fue entregado!' : 'Tu pedido';
     $('curso').style.display = form ? 'none' : 'block';
     $('formu').style.display = form ? 'block' : 'none';
     $('volver-b').style.display = (hay && verForm) ? 'block' : 'none';
@@ -1601,19 +1603,27 @@
   $('otro-b').addEventListener('click', function () { verForm = true; cargarPedidos(); window.scrollTo(0, 0); });
   $('volver-b').addEventListener('click', function () { verForm = false; cargarPedidos(); window.scrollTo(0, 0); });
 
-  // La foto de la entrega se abre sola en el pedido en curso apenas el conductor la sube
-  var fotoAuto = {};
-  function abrirFotoSola(p) {
-    if (!p || p.estado !== 'entregado' || !p.foto_entrega || fotosAbiertas[p.id] || fotoAuto[p.id]) return;
-    fotoAuto[p.id] = true;
-    sb.storage.from('documentos').createSignedUrl(p.foto_entrega, 3600).then(function (r) {
-      if (r.error || !r.data) { fotoAuto[p.id] = false; return; }
-      fotosAbiertas[p.id] = r.data.signedUrl;
-      var c2 = document.getElementById('fent-' + p.id);
-      if (c2) c2.innerHTML = '<img src="' + esc(r.data.signedUrl) + '" alt="Foto de la entrega">';
-      var b2 = document.querySelector('.vfoto[data-id="' + p.id + '"]'); if (b2) b2.textContent = 'Cerrar la foto';
-    });
+  // Al entregar: el cliente puede calificar, pero a los 20 s vuelve solo al inicio.
+  // Si empieza a marcar estrellas, se espera a que termine. La foto se ve en Mis pedidos.
+  var ESPERA_CIERRE = 20;
+  var cierreDe = {};       // pedido -> momento en que vuelve solo al inicio
+  function volverAlInicio(id, conGracias) {
+    cerrarFoco(id); delete cierreDe[id];
+    verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0);
+    var ok = $('ok');
+    ok.textContent = conGracias ? '¡Gracias por calificar! Tu pedido y la foto de la entrega quedan en Mis pedidos.'
+                                : 'Tu pedido fue entregado. La foto de la entrega queda en Mis pedidos.';
+    ok.style.display = 'block';
+    setTimeout(function () { ok.style.display = 'none'; }, 8000);
   }
+  setInterval(function () {
+    var id = focoId; if (!id || !cierreDe[id]) return;
+    var s = calSel[id];
+    if (s && (s.p || s.c)) { var c0 = $('cuenta-' + id); if (c0) c0.textContent = ''; return; }   // esta calificando: no se le cierra
+    var falta = Math.ceil((cierreDe[id] - Date.now()) / 1000);
+    if (falta <= 0) { volverAlInicio(id, false); return; }
+    var c = $('cuenta-' + id); if (c) c.textContent = 'Volviendo al inicio en ' + falta + ' s';
+  }, 1000);
 
   function pintar(ps, cods) {
     var l = $('lista');
@@ -1626,7 +1636,7 @@
     seguir(conMoto);
     $('curso-tarj').innerHTML = foco ? tarjeta(foco, cods, true) : '';
     mostrarFoco(foco);
-    abrirFotoSola(foco);
+    if (foco && foco.estado === 'entregado' && !cierreDe[foco.id]) cierreDe[foco.id] = Date.now() + ESPERA_CIERRE * 1000;
     // En Mis pedidos, el pedido en curso queda como un aviso corto (todo se ve en Pedir)
     var resto = ps.filter(function (p) { return !foco || p.id !== foco.id; });
     var aviso = foco ? '<div class="ped-mini"><b>' + esc(ETQ[foco.estado] || foco.estado) + '</b> · ' + esc(SNOM[foco.servicio] || foco.servicio) +
@@ -1652,7 +1662,8 @@
       cod = ct + cod;
       // La foto abierta se vuelve a pintar en cada actualizacion: solo se cierra si el cliente la cierra
       var ab = fotosAbiertas[p.id];
-      var fot = (p.estado === 'entregado' && p.foto_entrega) ? '<br><button type="button" class="vfoto" data-foto="' + esc(p.foto_entrega) + '" data-id="' + p.id + '">' +
+      // La foto de la entrega se ve en Mis pedidos, no en el pedido en curso
+      var fot = (!enCurso && p.estado === 'entregado' && p.foto_entrega) ? '<br><button type="button" class="vfoto" data-foto="' + esc(p.foto_entrega) + '" data-id="' + p.id + '">' +
         (ab ? 'Cerrar la foto' : 'Ver la foto de la entrega') + '</button><div class="fent" id="fent-' + p.id + '">' +
         (ab ? '<img src="' + esc(ab) + '" alt="Foto de la entrega">' : '') + '</div>' : '';
       return '<div class="ped"><span class="est' + cl + '">' + esc(ETQ[p.estado] || p.estado) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
@@ -1660,10 +1671,11 @@
         '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot +
         (enCurso ? califHtml(p) + cerrarHtml(p) : califHtml(p)) + '</div>';
   }
-  // En el pedido en curso ya entregado: salir para pedir otro (califique o no)
+  // En el pedido en curso ya entregado: boton para salir al inicio (califique o no)
   function cerrarHtml(p) {
     if (p.estado !== 'entregado' || califs[p.id]) return '';
-    return '<button type="button" class="otro-b" data-cerrar="' + p.id + '">Listo, pedir otro mandado</button>';
+    return '<button type="button" class="otro-b" data-cerrar="' + p.id + '">Salir al inicio</button>' +
+      '<div class="cuenta-v" id="cuenta-' + p.id + '"></div>';
   }
   var contactos = {};
   var fotosAbiertas = {};   // pedido -> enlace de la foto que el cliente dejo abierta
@@ -1706,7 +1718,8 @@
     }
     var otro = e.target.closest && (e.target.closest('[data-otro]') || e.target.closest('[data-cerrar]'));
     if (otro) {
-      var fid = otro.dataset.cerrar || (otro.closest('#curso') ? focoId : null);
+      if (otro.dataset.cerrar) { volverAlInicio(otro.dataset.cerrar, false); return; }
+      var fid = otro.closest('#curso') ? focoId : null;
       if (fid) cerrarFoco(fid);
       verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return;
     }
@@ -1718,7 +1731,11 @@
       ok.disabled = true; ok.textContent = 'Enviando…';
       sb.rpc('calificar_pedido', { p_id: id, p_pedido: s2.p, p_conductor: s2.c, p_comentario: s2.t || null }).then(function (r) {
         var x = r && r.data, er = document.getElementById('calerr-' + id);
-        if (x === 'ok' || x === 'ya') { califs[id] = { pedido_id: id, estrellas_pedido: s2.p, estrellas_conductor: s2.c }; delete calSel[id]; cargarPedidos(); return; }
+        if (x === 'ok' || x === 'ya') {
+          califs[id] = { pedido_id: id, estrellas_pedido: s2.p, estrellas_conductor: s2.c }; delete calSel[id];
+          if (id === focoId) { volverAlInicio(id, true); return; }   // califico en Pedir: vuelve al inicio
+          cargarPedidos(); return;
+        }
         ok.disabled = false; ok.textContent = 'Enviar calificación';
         if (er) er.textContent = r && r.error ? 'No se pudo enviar. Revisa tu internet.' : 'No se pudo calificar este pedido.';
       });
