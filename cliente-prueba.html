@@ -145,6 +145,14 @@
   .hist-b { display:flex; justify-content:space-between; align-items:center; width:100%; margin:4px 0 10px; border:1px solid #E5E7EB; background:#F9FAFB; color:var(--g); border-radius:12px; padding:13px 14px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
   .hist-b i { font-style:normal; color:var(--n); font-size:16px; }
   .hist-b.ab { border-color:var(--n); background:var(--c); }
+  .borrar-b { display:block; margin-top:8px; border:0; background:transparent; color:#B91C1C; font-size:13px; font-weight:600; padding:4px 0; cursor:pointer; font-family:inherit; }
+  .borrar-b.todo { width:100%; margin:0 0 10px; border:1.5px solid #FCA5A5; background:#fff; border-radius:12px; padding:10px; font-size:14px; text-align:center; }
+  .borrar-q { margin:8px 0 10px; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:10px 12px; font-size:14px; }
+  .borrar-q small { display:block; color:var(--m); margin-top:2px; }
+  .borrar-acc { display:flex; gap:8px; margin-top:8px; }
+  .borrar-acc button { flex:1; border-radius:10px; padding:9px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; }
+  .borrar-si { border:0; background:#DC2626; color:#fff; }
+  .borrar-no { border:1.5px solid var(--g); background:#fff; color:var(--g); }
   .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
   .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -1328,7 +1336,7 @@
   function activo(p) { return ['nuevo', 'aceptado', 'en_camino', 'en_recogida', 'recogido', 'en_entrega'].indexOf(p.estado) >= 0; }
   function cargarPedidos() {
     if (!cli) return;
-    sb.from('pedidos').select('*').eq('cliente_id', cli.id).order('creado_en', { ascending: false }).limit(20).then(function (r) {
+    sb.from('pedidos').select('*').eq('cliente_id', cli.id).eq('oculto_cliente', false).order('creado_en', { ascending: false }).limit(20).then(function (r) {
       if (r.error) return;
       var ps = r.data || [];
       var ids = ps.filter(activo).map(function (p) { return p.id; });
@@ -1649,7 +1657,8 @@
     if (!resto.length) { l.innerHTML = aviso || '<div class="vacio">Todavía no tienes pedidos.</div>'; }
     else l.innerHTML = aviso +
       '<button type="button" class="hist-b' + (histAbierto ? ' ab' : '') + '" data-hist="1"><span>Historial de pedidos (' + resto.length + ')</span><i>' + (histAbierto ? '▴' : '▾') + '</i></button>' +
-      '<div id="hist"' + (histAbierto ? '' : ' style="display:none"') + '>' + resto.map(function (p) { return tarjeta(p, cods, false); }).join('') + '</div>';
+      '<div id="hist"' + (histAbierto ? '' : ' style="display:none"') + '>' + borrarTodoHtml(resto) +
+      resto.map(function (p) { return tarjeta(p, cods, false); }).join('') + '</div>';
     // Celular del conductor: solo mientras el pedido esta en curso (lo decide el servidor)
     ps.filter(function (p) { return activo(p) && p.motero_id && !contactos[p.id]; }).forEach(function (p) {
       sb.rpc('contacto_pedido', { p_id: p.id }).then(function (r) {
@@ -1676,8 +1685,40 @@
       return '<div class="ped"><span class="est' + cl + '">' + esc(ETQ[p.estado] || p.estado) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
         '<br>Recoger: ' + esc(p.direccion_recogida) + (p.barrio_recogida ? ', ' + esc(p.barrio_recogida) : '') +
         '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot +
-        (enCurso ? califHtml(p) + cerrarHtml(p) : califHtml(p)) + '</div>';
+        (enCurso ? califHtml(p) + cerrarHtml(p) : califHtml(p) + borrarHtml(p)) + '</div>';
   }
+
+  // ---------- Eliminar historial: el pedido no se borra de verdad, se le oculta al cliente ----------
+  var confirmando = null;       // id del pedido, o 'todo', que esta pidiendo confirmacion
+  function terminado(p) { return p.estado === 'entregado' || p.estado === 'cancelado'; }
+  function preguntaHtml(que, txt) {
+    return '<div class="borrar-q"><b>' + txt + '</b><small>Ya no lo verás en Mis pedidos. No se puede deshacer.</small>' +
+      '<div class="borrar-acc"><button type="button" class="borrar-si" data-borrarsi="' + que + '">Sí, eliminar</button>' +
+      '<button type="button" class="borrar-no" data-borrarno="1">Conservar</button></div><div class="cal-err" id="borrerr-' + que + '"></div></div>';
+  }
+  function borrarHtml(p) {
+    if (!terminado(p)) return '';
+    if (confirmando === p.id) return preguntaHtml(p.id, '¿Eliminar este pedido de tu historial?');
+    return '<button type="button" class="borrar-b" data-borrar="' + p.id + '">🗑 Eliminar del historial</button>';
+  }
+  function borrarTodoHtml(ps) {
+    if (!ps.some(terminado)) return '';
+    if (confirmando === 'todo') return preguntaHtml('todo', '¿Eliminar todo tu historial de pedidos?');
+    return '<button type="button" class="borrar-b todo" data-borrar="todo">🗑 Eliminar todo el historial</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-borrar],[data-borrarsi],[data-borrarno]');
+    if (!t) return;
+    if (t.dataset.borrarno) { confirmando = null; cargarPedidos(); return; }
+    if (t.dataset.borrar) { confirmando = t.dataset.borrar; cargarPedidos(); return; }
+    var que = t.dataset.borrarsi;
+    t.disabled = true; t.textContent = 'Eliminando…';
+    sb.rpc('ocultar_historial', { p_id: que === 'todo' ? null : que }).then(function (r) {
+      if (r && !r.error) { confirmando = null; cargarPedidos(); return; }
+      t.disabled = false; t.textContent = 'Sí, eliminar';
+      var er = document.getElementById('borrerr-' + que); if (er) er.textContent = 'No se pudo eliminar. Revisa tu internet.';
+    }, function () { t.disabled = false; t.textContent = 'Sí, eliminar'; });
+  });
   // En el pedido en curso ya entregado: boton para salir al inicio (califique o no)
   function cerrarHtml(p) {
     if (p.estado !== 'entregado' || califs[p.id]) return '';
@@ -1702,8 +1743,7 @@
     if (p.estado !== 'entregado' || !p.motero_id) return '';
     var c = califs[p.id];
     if (c) return '<div class="calif"><b>Gracias por calificar</b><div class="cal-f"><span>Pedido</span>' + estrellas(p.id, 'p', c.estrellas_pedido, true) + '</div>' +
-      '<div class="cal-f"><span>Conductor</span>' + estrellas(p.id, 'c', c.estrellas_conductor, true) + '</div>' +
-      '<button type="button" class="cal-otro" data-otro="1">Pedir otro mandado</button></div>';
+      '<div class="cal-f"><span>Conductor</span>' + estrellas(p.id, 'c', c.estrellas_conductor, true) + '</div></div>';
     // Solo se pide calificar los de los ultimos 7 dias
     if (Date.now() - new Date(p.actualizado_en || p.creado_en).getTime() > 7 * 86400000) return '';
     var s = calSel[p.id] || { p: 0, c: 0, t: '' };
