@@ -136,6 +136,14 @@
   .ped .est.v { background:#EAF3DE; color:#27500A; } .ped .est.r { background:#FCEBEB; color:#791F1F; }
   .ped .cod { margin-top:6px; background:#fff; border:2px dashed var(--n); border-radius:10px; padding:8px; text-align:center; font-size:14px; }
   .ped .cod b { display:block; font-size:28px; letter-spacing:6px; }
+  #curso .ped { background:#fff; border:1px solid #E5E7EB; }
+  #curso .ped .cod { border-width:2.5px; padding:12px; font-size:15px; }
+  #curso .ped .cod b { font-size:40px; letter-spacing:10px; margin:4px 0; }
+  #curso .fent img { width:100%; border-radius:12px; margin-top:8px; }
+  .otro-b, .volver-b { display:block; width:100%; margin:6px 0 4px; border:1.5px solid var(--n); color:var(--n); background:#fff; border-radius:12px; padding:11px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .volver-b { background:var(--c); margin-bottom:12px; }
+  .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
+  .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
   .ped button { margin-top:8px; border:1.5px solid #B91C1C; color:#B91C1C; background:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
   .vacio { color:var(--m); font-size:14px; padding:20px 0; text-align:center; }
   nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:460px; background:#fff; border-top:1px solid #E5E7EB; display:flex; justify-content:space-around; padding:6px 0 10px; }
@@ -204,6 +212,18 @@
       <div class="asa"></div>
 
       <div class="pag on" id="p-pedir">
+        <!-- Pedido en curso: todo en esta misma pantalla (mapa en vivo, código, llamar, foto y calificación) -->
+        <div id="curso" style="display:none">
+          <h1>Tu pedido</h1>
+          <div id="seg" style="display:none">
+            <div id="mapa-seg"></div>
+            <div class="seg-est" id="seg-est"></div>
+          </div>
+          <div id="curso-tarj"></div>
+          <button type="button" class="otro-b" id="otro-b">＋ Hacer otro pedido</button>
+        </div>
+        <div id="formu">
+        <button type="button" class="volver-b" id="volver-b" style="display:none">← Volver a mi pedido en curso</button>
         <h1>¿Qué llevamos hoy?</h1>
         <div class="chips" id="chips">
           <button class="chip sel" type="button">Mandado</button>
@@ -256,14 +276,11 @@
         <div class="err" id="err" role="alert"></div>
         <div class="ok" id="ok"></div>
         <p class="nota">El precio depende de la distancia. Versión de prueba.</p>
+        </div>
       </div>
 
       <div class="pag" id="p-pedidos">
         <h1>Mis pedidos</h1>
-        <div id="seg" style="display:none">
-          <div id="mapa-seg"></div>
-          <div class="seg-est" id="seg-est"></div>
-        </div>
         <div id="lista"><div class="vacio">Todavía no tienes pedidos.</div></div>
       </div>
 
@@ -1297,8 +1314,10 @@
       // El pedido ya salio: para el proximo hay que confirmar de nuevo
       anular(1); anular(2);
       ['f1', 'f2'].forEach(function (id) { $(id).querySelectorAll('input').forEach(function (x) { x.value = ''; }); });
+      // Se queda en esta misma pantalla: ahi aparece el pedido en curso
+      verForm = false;
       cargarPedidos();
-      setTimeout(function () { irA('pedidos'); }, 1200);
+      setTimeout(function () { ok.style.display = 'none'; }, 8000);
     });
   });
 
@@ -1455,7 +1474,7 @@
   }
 
   function vistaSeg() {
-    var v = $('p-pedidos').classList.contains('on') && $('seg').style.display === 'block';
+    var v = $('p-pedir').classList.contains('on') && $('curso').style.display === 'block' && $('seg').style.display === 'block';
     var a = document.querySelector('.app');
     if (a.classList.contains('siguiendo') === v) return;
     a.classList.toggle('siguiendo', v);
@@ -1523,7 +1542,7 @@
   // Cada 3 segundos se pregunta solo por el pedido que se esta siguiendo
   var pidiendoSeg = false;
   setInterval(function () {
-    if (!S.id || document.hidden || !$('p-pedidos').classList.contains('on')) return;
+    if (!S.id || document.hidden || !$('p-pedir').classList.contains('on')) return;
     textoSeg();
     if (pidiendoSeg) return;
     pidiendoSeg = true;
@@ -1551,18 +1570,81 @@
     if (cambio) sonarAviso();
   }
 
-  var yaMostrado = false;
+  // ---------- Pedido en curso en la pantalla Pedir ----------
+  // Se muestra el pedido activo mas reciente, o el recien entregado (hasta 3 horas)
+  // mientras el cliente no toque "Pedir otro mandado".
+  var focoId = null;            // pedido que se muestra en la pantalla Pedir
+  var verForm = false;          // el cliente quiere ver el formulario aunque tenga un pedido en curso
+  function leerCerrados() { try { return JSON.parse(localStorage.getItem('ytl-cerrados')) || []; } catch (e) { return []; } }
+  function cerrarFoco(id) {
+    var c = leerCerrados(); if (c.indexOf(id) < 0) c.push(id);
+    try { localStorage.setItem('ytl-cerrados', JSON.stringify(c.slice(-30))); } catch (e) {}
+  }
+  function elegirFoco(ps) {
+    var cerrados = leerCerrados();
+    var act = ps.filter(activo)[0];
+    if (act) return act;
+    var ent = ps[0];
+    if (ent && ent.estado === 'entregado' && cerrados.indexOf(ent.id) < 0 &&
+        Date.now() - new Date(ent.actualizado_en || ent.creado_en).getTime() < 3 * 3600000) return ent;
+    return null;
+  }
+  function mostrarFoco(foco) {
+    var hay = !!foco, form = !hay || verForm;
+    $('curso').style.display = form ? 'none' : 'block';
+    $('formu').style.display = form ? 'block' : 'none';
+    $('volver-b').style.display = (hay && verForm) ? 'block' : 'none';
+    $('otro-b').style.display = (hay && activo(foco)) ? 'block' : 'none';
+    vistaSeg();
+    if (map && form) setTimeout(function () { map.invalidateSize(); }, 80);
+  }
+  $('otro-b').addEventListener('click', function () { verForm = true; cargarPedidos(); window.scrollTo(0, 0); });
+  $('volver-b').addEventListener('click', function () { verForm = false; cargarPedidos(); window.scrollTo(0, 0); });
+
+  // La foto de la entrega se abre sola en el pedido en curso apenas el conductor la sube
+  var fotoAuto = {};
+  function abrirFotoSola(p) {
+    if (!p || p.estado !== 'entregado' || !p.foto_entrega || fotosAbiertas[p.id] || fotoAuto[p.id]) return;
+    fotoAuto[p.id] = true;
+    sb.storage.from('documentos').createSignedUrl(p.foto_entrega, 3600).then(function (r) {
+      if (r.error || !r.data) { fotoAuto[p.id] = false; return; }
+      fotosAbiertas[p.id] = r.data.signedUrl;
+      var c2 = document.getElementById('fent-' + p.id);
+      if (c2) c2.innerHTML = '<img src="' + esc(r.data.signedUrl) + '" alt="Foto de la entrega">';
+      var b2 = document.querySelector('.vfoto[data-id="' + p.id + '"]'); if (b2) b2.textContent = 'Cerrar la foto';
+    });
+  }
+
   function pintar(ps, cods) {
     var l = $('lista');
     // Si esta escribiendo el comentario de la calificacion, no se repinta (perderia lo que escribe)
     if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cal-t')) return;
     avisarCambios(ps);
-    var conMoto = ps.filter(function (p) { return activo(p) && p.motero_id; })[0];
-    // Al abrir la app con un pedido en curso, se muestra de una el seguimiento
-    if (!yaMostrado) { yaMostrado = true; if (conMoto && $('p-pedir').classList.contains('on')) irA('pedidos'); }
+    var foco = elegirFoco(ps);
+    focoId = foco ? foco.id : null;
+    var conMoto = (foco && activo(foco) && foco.motero_id) ? foco : null;
     seguir(conMoto);
-    if (!ps.length) { l.innerHTML = '<div class="vacio">Todavía no tienes pedidos.</div>'; return; }
-    l.innerHTML = ps.map(function (p) {
+    $('curso-tarj').innerHTML = foco ? tarjeta(foco, cods, true) : '';
+    mostrarFoco(foco);
+    abrirFotoSola(foco);
+    // En Mis pedidos, el pedido en curso queda como un aviso corto (todo se ve en Pedir)
+    var resto = ps.filter(function (p) { return !foco || p.id !== foco.id; });
+    var aviso = foco ? '<div class="ped-mini"><b>' + esc(ETQ[foco.estado] || foco.estado) + '</b> · ' + esc(SNOM[foco.servicio] || foco.servicio) +
+      ' · ' + fmt(foco.precio_cop) + '<br><button type="button" data-irpedir="1">Ver mi pedido</button></div>' : '';
+    if (!resto.length) { l.innerHTML = aviso || '<div class="vacio">Todavía no tienes pedidos.</div>'; }
+    else l.innerHTML = aviso + resto.map(function (p) { return tarjeta(p, cods, false); }).join('');
+    // Celular del conductor: solo mientras el pedido esta en curso (lo decide el servidor)
+    ps.filter(function (p) { return activo(p) && p.motero_id && !contactos[p.id]; }).forEach(function (p) {
+      sb.rpc('contacto_pedido', { p_id: p.id }).then(function (r) {
+        var c = r && !r.error && r.data && r.data[0];
+        if (!c || !c.celular) return;
+        contactos[p.id] = c;
+        var el = document.getElementById('ct-' + p.id);
+        if (el) el.innerHTML = contactoHtml(c);
+      }, function () {});
+    });
+  }
+  function tarjeta(p, cods, enCurso) {
       var cl = p.estado === 'entregado' ? ' v' : p.estado === 'cancelado' ? ' r' : '';
       var cod = (activo(p) && cods[p.id]) ? '<div class="cod">Tu código de entrega<b>' + esc(cods[p.id]) + '</b>Dáselo al conductor cuando te entregue.</div>' : '';
       var can = p.estado === 'nuevo' ? '<br><button type="button" data-can="' + p.id + '">Cancelar pedido</button>' : '';
@@ -1575,18 +1657,13 @@
         (ab ? '<img src="' + esc(ab) + '" alt="Foto de la entrega">' : '') + '</div>' : '';
       return '<div class="ped"><span class="est' + cl + '">' + esc(ETQ[p.estado] || p.estado) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
         '<br>Recoger: ' + esc(p.direccion_recogida) + (p.barrio_recogida ? ', ' + esc(p.barrio_recogida) : '') +
-        '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot + califHtml(p) + '</div>';
-    }).join('');
-    // Celular del conductor: solo mientras el pedido esta en curso (lo decide el servidor)
-    ps.filter(function (p) { return activo(p) && p.motero_id && !contactos[p.id]; }).forEach(function (p) {
-      sb.rpc('contacto_pedido', { p_id: p.id }).then(function (r) {
-        var c = r && !r.error && r.data && r.data[0];
-        if (!c || !c.celular) return;
-        contactos[p.id] = c;
-        var el = document.getElementById('ct-' + p.id);
-        if (el) el.innerHTML = contactoHtml(c);
-      }, function () {});
-    });
+        '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot +
+        (enCurso ? califHtml(p) + cerrarHtml(p) : califHtml(p)) + '</div>';
+  }
+  // En el pedido en curso ya entregado: salir para pedir otro (califique o no)
+  function cerrarHtml(p) {
+    if (p.estado !== 'entregado' || califs[p.id]) return '';
+    return '<button type="button" class="otro-b" data-cerrar="' + p.id + '">Listo, pedir otro mandado</button>';
   }
   var contactos = {};
   var fotosAbiertas = {};   // pedido -> enlace de la foto que el cliente dejo abierta
@@ -1627,7 +1704,13 @@
       if (caja) { var tmp = document.createElement('div'); tmp.innerHTML = califHtml(ped); caja.replaceWith(tmp.firstChild); }
       return;
     }
-    if (e.target.closest && e.target.closest('[data-otro]')) { irA('pedir'); window.scrollTo(0, 0); return; }
+    var otro = e.target.closest && (e.target.closest('[data-otro]') || e.target.closest('[data-cerrar]'));
+    if (otro) {
+      var fid = otro.dataset.cerrar || (otro.closest('#curso') ? focoId : null);
+      if (fid) cerrarFoco(fid);
+      verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return;
+    }
+    if (e.target.closest && e.target.closest('[data-irpedir]')) { verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return; }
     var ok = e.target.closest && e.target.closest('[data-calok]');
     if (ok) {
       var id = ok.dataset.calok, s2 = calSel[id];
