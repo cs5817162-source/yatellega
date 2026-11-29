@@ -511,7 +511,11 @@
   }
   function tarjetaInc(i) {
     var ab = !i.resuelta;
-    return '<div class="inc"><div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + (ab ? '#C2410C' : '#16A34A') + '" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><b>' + esc(i.tipo) + '</b><span class="tag ' + (ab ? 'a' : 'v') + '">' + (ab ? 'Abierta' : 'Resuelta') + '</span></div><p>' + esc(i.descripcion) + '</p><div class="meta">' + esc(i.referencia || '') + ' · ' + hace(i.creado_en) + '</div>' +
+    // Mensaje de la mesa de ayuda del cliente: botones para llamarlo o escribirle
+    var c = i.cliente_id ? cliDe(i.cliente_id) : null, tel = c ? String(c.celular || '').replace(/\D/g, '') : '';
+    var contacto = (ab && tel) ? '<a class="btn full" style="display:block;text-align:center;text-decoration:none" href="tel:+57' + esc(tel) + '">Llamar al cliente</a>' +
+      '<a class="btn g full" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/57' + esc(tel) + '">Escribirle por WhatsApp</a>' : '';
+    return '<div class="inc"><div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + (ab ? '#C2410C' : '#16A34A') + '" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><b>' + esc(i.tipo) + '</b><span class="tag ' + (ab ? 'a' : 'v') + '">' + (ab ? 'Abierta' : 'Resuelta') + '</span></div><p>' + esc(i.descripcion) + '</p><div class="meta">' + esc(i.referencia || '') + ' · ' + hace(i.creado_en) + '</div>' + contacto +
       (ab ? '<button class="btn full" data-res="' + i.id + '" type="button">Marcar resuelta</button>' : '') + '</div>';
   }
 

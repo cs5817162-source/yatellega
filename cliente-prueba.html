@@ -159,7 +159,8 @@
   .olv { display:block; margin:10px auto 0; border:0; background:transparent; color:var(--n); font-weight:600; font-size:14px; cursor:pointer; font-family:inherit; }
   .nueva-c { position:fixed; inset:0; z-index:3000; background:rgba(17,24,39,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
   .nueva-c > div { background:#fff; border-radius:16px; padding:18px; width:100%; max-width:380px; }
-  #nc-ok, #cl-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .ay-wa { display:block; text-align:center; text-decoration:none; background:#16A34A; color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; margin-bottom:6px; }
+  #nc-ok, #cl-ok, #ay-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .nueva-c input { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; margin:4px 0 8px; font-family:inherit; }
   .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
@@ -316,6 +317,17 @@
           <button type="button" class="cal-ok" id="cl-ok">Guardar contraseña</button>
           <div class="cal-err" id="cl-msg"></div>
         </div>
+        <button type="button" class="hist-b" data-sec="ayuda-f"><span>🆘 Ayuda</span><i>▾</i></button>
+        <div class="ped sec" id="ayuda-f" style="display:none">
+          <p style="margin:0 0 8px">¿Tienes un problema con la app o con un pedido? Escríbenos.</p>
+          <a class="ay-wa" id="ay-wa" target="_blank" rel="noopener" style="display:none">Escribir por WhatsApp</a>
+          <label for="ay-tipo">¿Sobre qué es?</label>
+          <select id="ay-tipo"><option>Problema con un pedido</option><option>Problema con la app</option><option>Cobro o pago</option><option>Mi cuenta</option><option>Otro</option></select>
+          <label for="ay-det">Cuéntanos qué pasó</label>
+          <textarea id="ay-det" rows="4" maxlength="1000" placeholder="Ej. el conductor no llegó al punto de recogida"></textarea>
+          <button type="button" class="cal-ok" id="ay-ok">Enviar mensaje</button>
+          <div class="cal-err" id="ay-msg"></div>
+        </div>
         <p style="text-align:center"><button class="salir" type="button" onclick="salir()">Cerrar sesión</button></p>
       </div>
     </div>
@@ -441,6 +453,31 @@
     s.style.display = abrir ? 'block' : 'none';
     b.classList.toggle('ab', abrir); b.querySelector('i').textContent = abrir ? '▴' : '▾';
   });
+  // ---------- Mesa de ayuda: WhatsApp de Ya te llega y mensaje que llega al panel (Incidencias) ----------
+  var AYUDA_WA = '';            // celular de ayuda, 10 digitos (ej. 3001234567). Vacio = no se muestra el boton
+  var ultimoPedidoId = null;    // se une al mensaje si es "Problema con un pedido"
+  function ponerAyudaWa() {
+    var n = String(AYUDA_WA).replace(/\D/g, '');
+    if (n.length !== 10) return;
+    var msg = 'Hola, soy ' + ((cli && cli.nombre) || 'cliente') + ', cliente de Ya te llega. Necesito ayuda con: ';
+    $('ay-wa').href = 'https://wa.me/57' + n + '?text=' + encodeURIComponent(msg);
+    $('ay-wa').style.display = 'block';
+  }
+  $('ay-ok').onclick = function () {
+    var det = $('ay-det').value.trim(), msg = $('ay-msg'), tipo = $('ay-tipo').value;
+    msg.style.color = '';
+    if (det.length < 5) { msg.textContent = 'Cuéntanos un poco más de lo que pasó.'; return; }
+    $('ay-ok').disabled = true; msg.textContent = 'Enviando…';
+    sb.rpc('pedir_ayuda', { p_tipo: tipo, p_detalle: det, p_pedido: tipo === 'Problema con un pedido' ? ultimoPedidoId : null }).then(function (r) {
+      $('ay-ok').disabled = false;
+      var x = r && !r.error && r.data;
+      if (x === 'ok') { $('ay-det').value = ''; msg.style.color = '#166534'; msg.textContent = 'Recibimos tu mensaje. Te contactamos pronto a tu celular.'; return; }
+      msg.textContent = x === 'limite' ? 'Ya nos enviaste varios mensajes hoy. Te contactamos pronto.'
+                      : x === 'texto' ? 'Cuéntanos un poco más de lo que pasó.'
+                      : 'No se pudo enviar. Revisa tu internet e inténtalo de nuevo.';
+    }, function () { $('ay-ok').disabled = false; msg.textContent = 'No se pudo enviar. Revisa tu internet.'; });
+  };
+
   $('cl-ok').onclick = function () {
     guardarClave($('cl-1').value, $('cl-2').value, $('cl-msg'), $('cl-ok'), function () {
       $('cl-1').value = $('cl-2').value = '';
@@ -1220,6 +1257,7 @@
     $('main').style.display = 'block';
     iniciarMapa();
     cargarTarifas();
+    ponerAyudaWa();
     $('datos').innerHTML = '<b>' + esc(cli.nombre) + '</b><br>Celular: ' + esc(cli.celular) + '<br>Correo: ' + esc(cli.correo) +
       '<br>Dirección: ' + esc(cli.direccion) + ', ' + esc(cli.barrio) + ', ' + esc(cli.ciudad);
     cargarPedidos();
@@ -1737,6 +1775,7 @@
     // Si esta escribiendo el comentario de la calificacion, no se repinta (perderia lo que escribe)
     if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cal-t')) return;
     avisarCambios(ps);
+    ultimoPedidoId = ps.length ? ps[0].id : null;
     var foco = elegirFoco(ps);
     focoId = foco ? foco.id : null;
     var conMoto = (foco && activo(foco) && foco.motero_id) ? foco : null;
