@@ -153,6 +153,14 @@
   .borrar-acc button { flex:1; border-radius:10px; padding:9px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; }
   .borrar-si { border:0; background:#DC2626; color:#fff; }
   .borrar-no { border:1.5px solid var(--g); background:#fff; color:var(--g); }
+  #p-cuenta .sec { background:#fff; border:1px solid #E5E7EB; margin-top:-4px; margin-bottom:12px; }
+  #p-cuenta .sec label { display:block; font-weight:600; font-size:14px; margin:8px 0 4px; }
+  #p-cuenta .sec input, #p-cuenta .sec textarea, #p-cuenta .sec select { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; font-family:inherit; }
+  .olv { display:block; margin:10px auto 0; border:0; background:transparent; color:var(--n); font-weight:600; font-size:14px; cursor:pointer; font-family:inherit; }
+  .nueva-c { position:fixed; inset:0; z-index:3000; background:rgba(17,24,39,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .nueva-c > div { background:#fff; border-radius:16px; padding:18px; width:100%; max-width:380px; }
+  #nc-ok, #cl-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .nueva-c input { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; margin:4px 0 8px; font-family:inherit; }
   .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
   .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -297,8 +305,17 @@
       </div>
 
       <div class="pag" id="p-cuenta">
-        <h1>Cuenta</h1>
-        <div class="ped" id="datos"></div>
+        <h1>Mi cuenta</h1>
+        <!-- Cada seccion va cerrada y se abre con un clic -->
+        <button type="button" class="hist-b" data-sec="datos"><span>👤 Mis datos</span><i>▾</i></button>
+        <div class="ped sec" id="datos" style="display:none"></div>
+        <button type="button" class="hist-b" data-sec="clave-f"><span>🔒 Cambiar mi contraseña</span><i>▾</i></button>
+        <div class="ped sec" id="clave-f" style="display:none">
+          <label for="cl-1">Contraseña nueva</label><input type="password" id="cl-1" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+          <label for="cl-2">Repítela</label><input type="password" id="cl-2" autocomplete="new-password" placeholder="La misma contraseña">
+          <button type="button" class="cal-ok" id="cl-ok">Guardar contraseña</button>
+          <div class="cal-err" id="cl-msg"></div>
+        </div>
         <p style="text-align:center"><button class="salir" type="button" onclick="salir()">Cerrar sesión</button></p>
       </div>
     </div>
@@ -355,7 +372,84 @@
   var SNOM = { paquete: 'Mandado', medicamentos: 'Medicamentos', comida: 'Comida', productos: 'Productos' };
   var ETQ = { nuevo: 'Buscando moto', aceptado: 'Moto asignada', en_camino: 'La moto va a recoger', en_recogida: 'La moto llegó a recoger', recogido: 'Pedido recogido', en_entrega: 'La moto va a entregar', entregado: 'Entregado', cancelado: 'Cancelado' };
 
+  // ---------- Recuperar la contraseña ----------
+  // El enlace del correo trae "type=recovery": al volver se pide la clave nueva.
+  var vieneDeRecuperar = /type=recovery/.test(location.hash);
+  function pedirClaveNueva() {
+    if ($('nueva-c')) return;
+    var d = document.createElement('div'); d.className = 'nueva-c'; d.id = 'nueva-c';
+    d.innerHTML = '<div><h2 style="margin:0 0 6px">Crea tu contraseña nueva</h2>' +
+      '<label for="nc-1">Contraseña nueva</label><input type="password" id="nc-1" autocomplete="new-password" placeholder="Mínimo 6 caracteres">' +
+      '<label for="nc-2">Repítela</label><input type="password" id="nc-2" autocomplete="new-password" placeholder="La misma contraseña">' +
+      '<button type="button" class="cal-ok" id="nc-ok">Guardar contraseña</button><div class="cal-err" id="nc-msg"></div></div>';
+    document.body.appendChild(d);
+    $('nc-ok').onclick = function () {
+      guardarClave($('nc-1').value, $('nc-2').value, $('nc-msg'), $('nc-ok'), function () {
+        $('nc-msg').style.color = '#166534'; $('nc-msg').textContent = '¡Listo! Ya puedes entrar con tu contraseña nueva.';
+        history.replaceState(null, '', location.pathname + location.search);
+        setTimeout(function () { d.remove(); }, 2200);
+      });
+    };
+  }
+  function guardarClave(a, b, msg, btn, listo) {
+    msg.style.color = '';
+    if (a.length < 6) { msg.textContent = 'La contraseña debe tener mínimo 6 caracteres.'; return; }
+    if (a !== b) { msg.textContent = 'Las dos contraseñas no son iguales.'; return; }
+    btn.disabled = true; msg.textContent = 'Guardando…';
+    sb.auth.updateUser({ password: a }).then(function (r) {
+      btn.disabled = false;
+      if (r.error) { msg.textContent = /different from the old|same/i.test(r.error.message || '') ? 'Esa ya es tu contraseña. Escribe una distinta.' : errMsg(r.error); return; }
+      listo();
+    }, function () { btn.disabled = false; msg.textContent = 'No se pudo guardar. Revisa tu internet.'; });
+  }
+  if (sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') pedirClaveNueva(); });
+
+  // En la pantalla de entrar: "¿Olvidaste tu contraseña?"
+  function ponerOlvido() {
+    var au = $('auth').querySelector('.au');
+    if (!au || $('au-olv') || !$('au-sw') || $('au-sw').textContent.indexOf('No tengo') < 0) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'olv'; b.id = 'au-olv'; b.textContent = '¿Olvidaste tu contraseña?';
+    au.appendChild(b);
+    b.onclick = function () {
+      var correo = $('au-c').value.trim();
+      au.innerHTML = '<img src="logo.png" alt="Ya te llega" style="display:block;width:96px;height:96px;margin:0 auto 6px"><h1>Recuperar contraseña</h1>' +
+        '<p class="au-s">Escribe el correo de tu cuenta. Te mandamos un enlace para crear una contraseña nueva.</p>' +
+        '<label for="ol-c">Correo</label><input type="email" id="ol-c" autocomplete="email" placeholder="nombre@correo.com" value="' + esc(correo) + '">' +
+        '<button class="au-b" id="ol-go" type="button">Enviar enlace</button><div class="au-e" id="ol-e" role="alert"></div>' +
+        '<button class="au-l" id="ol-vol" type="button">Volver a entrar</button>';
+      $('ol-vol').onclick = function () { location.reload(); };
+      $('ol-go').onclick = function () {
+        var c = $('ol-c').value.trim(), e = $('ol-e');
+        if (!/^\S+@\S+\.\S+$/.test(c)) { e.textContent = 'Escribe un correo válido.'; return; }
+        $('ol-go').disabled = true; e.textContent = 'Enviando…';
+        sb.auth.resetPasswordForEmail(c, { redirectTo: location.origin + location.pathname }).then(function (r) {
+          $('ol-go').disabled = false;
+          if (r.error) { e.textContent = /rate|seconds/i.test(r.error.message || '') ? 'Ya te mandamos un correo hace poco. Espera un rato e inténtalo de nuevo.' : errMsg(r.error); return; }
+          e.style.color = '#166534';
+          e.textContent = 'Listo. Si ese correo tiene cuenta, te llega un enlace. Ábrelo en este celular (mira también en spam).';
+        }, function () { $('ol-go').disabled = false; e.textContent = 'No se pudo enviar. Revisa tu internet.'; });
+      };
+    };
+  }
+  new MutationObserver(ponerOlvido).observe($('auth'), { childList: true, subtree: true });
+
+  // Mi cuenta: secciones que se abren y cierran con un clic
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-sec]');
+    if (!b) return;
+    var s = $(b.dataset.sec), abrir = s.style.display === 'none';
+    s.style.display = abrir ? 'block' : 'none';
+    b.classList.toggle('ab', abrir); b.querySelector('i').textContent = abrir ? '▴' : '▾';
+  });
+  $('cl-ok').onclick = function () {
+    guardarClave($('cl-1').value, $('cl-2').value, $('cl-msg'), $('cl-ok'), function () {
+      $('cl-1').value = $('cl-2').value = '';
+      $('cl-msg').style.color = '#166534'; $('cl-msg').textContent = '¡Listo! Tu contraseña quedó cambiada.';
+    });
+  };
+
   entrar($('auth'), '<span style="color:#E8590C">Ya</span>Te<span style="color:#E8590C">Llega</span> · Pedir moto', function (u) {
+    if (vieneDeRecuperar) pedirClaveNueva();
     user = u;
     $('cargando').style.display = 'block';
     cargarCliente();
@@ -1126,7 +1220,8 @@
     $('main').style.display = 'block';
     iniciarMapa();
     cargarTarifas();
-    $('datos').innerHTML = '<b>' + esc(cli.nombre) + '</b><br>' + esc(cli.celular) + '<br>' + esc(cli.correo) + '<br>' + esc(cli.direccion) + ', ' + esc(cli.barrio) + ', ' + esc(cli.ciudad);
+    $('datos').innerHTML = '<b>' + esc(cli.nombre) + '</b><br>Celular: ' + esc(cli.celular) + '<br>Correo: ' + esc(cli.correo) +
+      '<br>Dirección: ' + esc(cli.direccion) + ', ' + esc(cli.barrio) + ', ' + esc(cli.ciudad);
     cargarPedidos();
     if (navigator.permissions && navigator.permissions.query && navigator.geolocation) {
       navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
