@@ -155,6 +155,7 @@ body.mapa #v-recoger .fila, body.mapa #v-entregar .fila { font-size:15px; border
 .det .pago { margin-top:4px; font-size:15px; }
 .det .luego { font-size:14px; color:#4B5563; margin-top:8px; line-height:1.4; }
 body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
+.vivo-nota { font-size:12px; line-height:1.35; color:#92400E; background:#FFF7ED; border-radius:10px; padding:8px 10px; margin-top:8px; }
 /* Oferta: la ganancia grande arriba y los segundos que quedan */
 .o-gan { display:flex; align-items:baseline; gap:8px; margin:2px 0 6px; }
 .o-gan b { font-size:34px; font-weight:800; }
@@ -358,6 +359,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
         <a target="_blank" rel="noopener" id="r-waze" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Waze</a>
         <a target="_blank" rel="noopener" id="r-gmaps" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Google Maps</a>
       </div>
+      <div class="vivo-nota">📍 El cliente te sigue en vivo solo si esta app está en pantalla. Si abres Waze o Google Maps, vuelve aquí apenas puedas.</div>
       <details class="det"><summary>Detalles</summary>
         <div class="pago" id="r-pago"></div>
         <div class="luego" id="r-luego"></div>
@@ -379,6 +381,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
         <a target="_blank" rel="noopener" id="e-waze" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Waze</a>
         <a target="_blank" rel="noopener" id="e-gmaps" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Google Maps</a>
       </div>
+      <div class="vivo-nota">📍 El cliente te sigue en vivo solo si esta app está en pantalla. Si abres Waze o Google Maps, vuelve aquí apenas puedas.</div>
     </div>
     <div class="tarj oculto" id="al-llegar">
       <h2>Al llegar</h2>
@@ -427,7 +430,9 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     $('estado').classList.toggle('on', conectado);
     $('est-t').textContent = conectado ? 'Conectado' : 'Desconectado';
     $('estado').style.display = (v === 'carga' || v === 'reg' || v === 'rev') ? 'none' : 'flex';
-    if (window.__mapa) window.__mapa(['off', 'espera', 'oferta', 'recoger', 'entregar'].indexOf(v) >= 0, conectado);
+    // Se guarda lo pedido: si el mapa todavia esta cargando, se aplica apenas cargue
+    window.__vistaMapa = [['off', 'espera', 'oferta', 'recoger', 'entregar'].indexOf(v) >= 0, conectado];
+    if (window.__mapa) window.__mapa.apply(null, window.__vistaMapa);
     if (v !== 'oferta' && window.__ruta) window.__ruta(null);
   }
   function textoPago() {
@@ -498,14 +503,34 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
   // moto. Se guarda en el pedido, asi que solo lo ve ese cliente, y deja
   // de actualizarse apenas se entrega.
   var ACTIVOS_POS = ['aceptado', 'en_camino', 'en_recogida', 'recogido', 'en_entrega'];
+  var ultReporte = 0;
+  function enCurso() { return !!(ped && ped.id && ACTIVOS_POS.indexOf(ped.estado) >= 0); }
   function reportarPosicion() {
-    if (!ped || !ped.id || ACTIVOS_POS.indexOf(ped.estado) < 0) return;
+    if (!enCurso() || Date.now() - ultReporte < 4000) return;
     var p = window.__pos && window.__pos();
     if (!p) return;
+    // En segundo plano el GPS se congela: no se manda un punto viejo como si fuera nuevo
+    if (document.hidden && Date.now() - window.__posHora() > 15000) return;
+    ultReporte = Date.now();
     sb.rpc('reportar_posicion', { p_id: String(ped.id), p_lat: p[0], p_lng: p[1] })
       .then(function () {}, function () {});   // si falla, no estorba
   }
-  setInterval(reportarPosicion, 10000);
+  window.__alMover = reportarPosicion;   // cada vez que el GPS da un punto nuevo
+
+  // Con un pedido en curso la pantalla no se apaga: si se apaga, el cliente deja de ver la moto
+  var candado = null, pidiendoCandado = false;
+  function pantallaEncendida() {
+    if (!navigator.wakeLock) return;
+    if (!enCurso()) { if (candado) { candado.release().catch(function () {}); candado = null; } return; }
+    if (candado || pidiendoCandado || document.hidden) return;
+    pidiendoCandado = true;
+    navigator.wakeLock.request('screen').then(function (c) {
+      pidiendoCandado = false; candado = c;
+      c.addEventListener('release', function () { if (candado === c) candado = null; });
+    }, function () { pidiendoCandado = false; });
+  }
+  setInterval(function () { reportarPosicion(); pantallaEncendida(); }, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { ultReporte = 0; pantallaEncendida(); } });
 
   // Direcciones que no estaban en el mapa: al llegar, el GPS del conductor las registra
   // para que el proximo cliente las encuentre exactas. Solo con GPS preciso (50 m o menos).
@@ -916,6 +941,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
   }
   // Ruta en el mapa desde donde va el conductor hasta su proxima parada
   function verDestino(p, color) {
+    window.__destinoPend = [p, color];
     if (window.__destino) setTimeout(function () { window.__destino(p, color); }, 150);
   }
   function pintarE() {
@@ -966,6 +992,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
       if (x === 'ok') {
         e.textContent = '';
         aprenderAqui(ped.id, 'entrega', ped.calidad_entrega);
+        ped.estado = 'entregado'; pantallaEncendida();   // ya no se reporta ni se sostiene la pantalla
         $('f-gan').textContent = fmt(ped.ganancia_motero_cop);
         $('f-pago').textContent = ped.forma_pago === 'nequi' ? 'Pago por Nequi confirmado.' : 'Pago en efectivo cobrado: ' + fmt(ped.precio_cop) + '.';
         ver('fin');
@@ -1019,7 +1046,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
-  var map = null, marker = null, pos = null, seguir = true, watch = null, listo = false, on = false;
+  var map = null, marker = null, pos = null, seguir = true, watch = null, listo = false, on = false, posHora = 0;
   function $(i) { return document.getElementById(i); }
   var MOTO = '<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="8" cy="23" r="4.5" fill="none" stroke="#E8590C" stroke-width="2.4"/><circle cx="25" cy="23" r="4.5" fill="none" stroke="#E8590C" stroke-width="2.4"/><path d="M8 23h6l4-8h-5M18 15l3 8M18 15h5l2 8" fill="none" stroke="#E8590C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="10" width="9" height="7" rx="1.5" fill="#E8590C"/></svg>';
   function iniciar() {
@@ -1035,7 +1062,8 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     if (watch !== null) return;
     if (!navigator.geolocation) { aviso('Este celular no permite ver tu ubicación.'); return; }
     watch = navigator.geolocation.watchPosition(function (p) {
-      pos = [p.coords.latitude, p.coords.longitude];
+      pos = [p.coords.latitude, p.coords.longitude]; posHora = Date.now();
+      if (window.__alMover) window.__alMover();
       if (!marker) {
         marker = L.marker(pos, { icon: icono(), interactive: false, keyboard: false }).addTo(map);
         if (seguir) map.setView(pos, 16);
@@ -1054,6 +1082,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
   var capaRuta = null;
 
   window.__pos = function () { return pos ? [pos[0], pos[1]] : null; };
+  window.__posHora = function () { return posHora; };
 
   function bolita(color) {
     return L.divIcon({
@@ -1125,6 +1154,12 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     gps();
     if (on) { seguir = true; if (pos && map) map.setView(pos, 16); }
   };
+  // Si la pantalla del pedido salio antes de que cargara el mapa, se muestra ahora (y arranca el GPS)
+  if (window.__vistaMapa) {
+    var pend = window.__destinoPend, v = window.__vistaMapa;
+    window.__mapa.apply(null, v);
+    if (v[0] && pend) window.__destino(pend[0], pend[1]);
+  }
   $('btn-loc').addEventListener('click', function () { seguir = true; if (pos && map) map.flyTo(pos, 16); else { watch = null; gps(); } });
   $('btn-menu').addEventListener('click', function () {
     var m = $('menu'); m.classList.toggle('oculto');

@@ -46,10 +46,20 @@
   .gps-info b { color:var(--g); }
   .km { margin-top:12px; background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.5; }
   /* Seguir la moto mientras viene */
-  #mapa-seg { height:250px; border-radius:16px; overflow:hidden; border:1px solid #E5E7EB; }
+  /* Mientras se sigue la moto, el mapa grande es el de seguimiento: el de pedir se guarda */
+  .app.siguiendo .mapa { display:none; }
+  .app.siguiendo .hoja { margin-top:0; border-radius:0; }
+  #mapa-seg { height:340px; height:52vh; min-height:280px; max-height:440px; border-radius:16px; overflow:hidden; border:1px solid #E5E7EB; }
   .seg-est { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:11px 13px; font-size:15px; line-height:1.5; margin:8px 0 14px; }
   .ped .vfoto { margin-top:8px; border:1.5px solid var(--n); color:var(--n); background:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
   .fent img { width:100%; border-radius:12px; margin-top:8px; display:block; }
+  .seg-barra { display:flex; gap:5px; margin-bottom:8px; }
+  .seg-barra i { flex:1; height:5px; border-radius:3px; background:#D6D3CB; }
+  .seg-barra i.on { background:var(--n); }
+  .seg-ya { color:var(--n); font-size:17px; }
+  .seg-vivo { display:flex; align-items:flex-start; gap:6px; margin-top:6px; font-size:13px; color:#166534; }
+  .seg-vivo i { flex:none; width:9px; height:9px; border-radius:50%; background:#16A34A; margin-top:5px; }
+  .seg-vivo.viejo { color:#92400E; } .seg-vivo.viejo i { background:#D97706; }
   .moto-viva { width:38px; height:38px; border-radius:50%; background:var(--n); border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; }
   .moto-viva svg { width:22px; height:22px; }
   .cab { position:absolute; z-index:500; top:10px; left:10px; right:10px; background:#fff; border-radius:14px; padding:8px 12px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 4px rgba(0,0,0,.12); }
@@ -1311,8 +1321,12 @@
       });
     });
   }
-  // ---------- Seguir la moto en el mapa mientras viene ----------
-  var mapS = null, capaS = null;
+  // ---------- Seguir la moto EN VIVO: se mueve, deja su recorrido y avisa cuando llega ----------
+  var mapS = null, S = nuevoSeg(null);
+  function nuevoSeg(id) {
+    return { id: id, estado: null, fase: null, ll: null, posEn: 0, rastro: [], ruta: null, rutaDe: null, rutaEn: 0,
+             capa: null, moto: null, hecho: null, falta: null, tocado: 0, ajustar: true, avisado: {}, anim: 0, p: null };
+  }
 
   function bolita(color) {
     return L.divIcon({ className: '',
@@ -1326,67 +1340,201 @@
             '<circle cx="8" cy="23" r="4.5"/><circle cx="25" cy="23" r="4.5"/><path d="M8 23h6l4-8h-5M18 15l3 8M18 15h5l2 8"/></svg></div>',
       iconSize: [38, 38], iconAnchor: [19, 19] });
   }
-  function hace(iso) {
-    if (!iso) return '';
-    var s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-    if (s < 60) return 'hace un momento';
-    if (s < 3600) return 'hace ' + Math.round(s / 60) + ' min';
-    return 'hace rato';
+  function hayPar(a, b) { return a !== null && a !== undefined && b !== null && b !== undefined; }
+  function metros(a, b) { return L.latLng(a[0], a[1]).distanceTo(L.latLng(b[0], b[1])); }
+  function coma(n) { return (Math.round(n * 10) / 10).toString().replace('.', ','); }
+
+  // El recorrido que ya hizo la moto se guarda en este celular, para que no se pierda al recargar
+  function leerRastro(id) { try { return JSON.parse(localStorage.getItem('ytl-rastro-' + id)) || []; } catch (e) { return []; } }
+  function guardarRastro() { try { localStorage.setItem('ytl-rastro-' + S.id, JSON.stringify(S.rastro)); } catch (e) {} }
+  function sumarRastro(ll, t) {
+    var tr = S.rastro[S.rastro.length - 1];
+    // Si pasa mas de un minuto sin senal no se une con una recta: no se sabe por donde paso
+    if (!tr || t - tr.t > 60000) { S.rastro.push({ t: t, p: [ll] }); }
+    else {
+      tr.t = t;
+      if (metros(tr.p[tr.p.length - 1], ll) < 8) return;
+      tr.p.push(ll);
+      if (tr.p.length > 600) tr.p.shift();
+    }
+    guardarRastro();
+  }
+
+  // Lo que le falta, desde donde esta la moto: la ruta por calles recortada, o una recta
+  function porRecorrer(desde, destino) {
+    if (!S.ruta) return [desde, destino];
+    var mejor = 0, d = Infinity;
+    S.ruta.forEach(function (q, k) { var x = metros(desde, q); if (x < d) { d = x; mejor = k; } });
+    return [desde].concat(S.ruta.slice(mejor + 1));
+  }
+  function pedirRuta(moto, destino) {
+    var ahora = Date.now();
+    if (S.rutaDe && (ahora - S.rutaEn < 8000 || metros(S.rutaDe, moto) < 40)) return;
+    S.rutaDe = moto; S.rutaEn = ahora;
+    var id = S.id, fase = S.fase;
+    var u = 'https://router.project-osrm.org/route/v1/driving/' + moto[1] + ',' + moto[0] + ';' + destino[1] + ',' + destino[0] +
+            '?overview=full&geometries=geojson';
+    fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+      var g = j && j.routes && j.routes[0] && j.routes[0].geometry;
+      if (!g || S.id !== id || S.fase !== fase) return;
+      S.ruta = g.coordinates.map(function (c) { return [c[1], c[0]]; });
+      if (S.falta && S.ll) S.falta.setLatLngs(porRecorrer(S.ll, destino));
+      textoSeg();
+    }).catch(function () { });
+  }
+
+  // La moto se desliza de un punto al siguiente en vez de saltar
+  function mover(hasta, destino) {
+    var a = S.moto.getLatLng(), de = [a.lat, a.lng], id = S.id, turnoA = ++S.anim, t0 = null;
+    if (metros(de, hasta) > 800 || document.hidden || !window.requestAnimationFrame) {
+      S.moto.setLatLng(hasta); if (S.falta && destino) S.falta.setLatLngs(porRecorrer(hasta, destino)); return;
+    }
+    function paso(t) {
+      if (S.id !== id || S.anim !== turnoA || !S.moto) return;
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / 2800);
+      var q = [de[0] + (hasta[0] - de[0]) * k, de[1] + (hasta[1] - de[1]) * k];
+      S.moto.setLatLng(q);
+      if (S.falta && destino) S.falta.setLatLngs(porRecorrer(q, destino));
+      if (k < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+    // Si el celular no esta dibujando la animacion, igual queda en el punto correcto
+    setTimeout(function () {
+      if (S.id !== id || S.anim !== turnoA || !S.moto) return;
+      S.anim++;   // el cuadro de animacion que quedo pendiente ya no debe devolver la moto
+      S.moto.setLatLng(hasta); if (S.falta && destino) S.falta.setLatLngs(porRecorrer(hasta, destino));
+    }, 2900);
+  }
+
+  function puntosDe(p) {
+    var rec = hayPar(p.lat_recogida, p.lng_recogida) ? [p.lat_recogida, p.lng_recogida] : null;
+    var ent = hayPar(p.lat_entrega, p.lng_entrega) ? [p.lat_entrega, p.lng_entrega] : null;
+    var aRecoger = ['aceptado', 'en_camino', 'en_recogida'].indexOf(p.estado) >= 0;
+    var calidad = aRecoger ? p.calidad_recogida : p.calidad_entrega;
+    return { rec: rec, ent: ent, aRecoger: aRecoger, destino: aRecoger ? rec : ent,
+             aproximado: ['barrio', 'calle', 'sin_mapa'].indexOf(calidad) >= 0 };
+  }
+
+  var TIT_SEG = { aceptado: 'Tu conductor aceptó el pedido', en_camino: 'La moto va a recoger', en_recogida: 'La moto llegó a recoger',
+                  recogido: 'Ya recogió tu pedido', en_entrega: 'La moto va a entregar' };
+  function textoSeg() {
+    var p = S.p; if (!p) return;
+    var q = puntosDe(p), n = { aceptado: 1, en_camino: 2, en_recogida: 2, recogido: 3, en_entrega: 4 }[p.estado] || 1;
+    var barra = '<div class="seg-barra">' + [1, 2, 3, 4].map(function (k) { return '<i' + (k <= n ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+    var cuerpo = '', vivo = '';
+    if (!S.ll) {
+      cuerpo = 'Esperando la señal de la moto…';
+    } else {
+      var seg = Math.max(0, Math.round((Date.now() - S.posEn) / 1000)), fresca = seg < 45;
+      if (p.estado === 'en_recogida') cuerpo = 'Está en el punto de recogida.';
+      else if (q.destino && q.aproximado) cuerpo = 'El punto del mapa es aproximado: mira la moto moverse o llama al conductor.';
+      else if (q.destino) {
+        var recta = metros(S.ll, q.destino);
+        if (recta < 250) {
+          cuerpo = '<b class="seg-ya">' + (q.aRecoger ? 'La moto está por llegar a recoger.' : '¡Tu pedido está por llegar!') + '</b>';
+          if (fresca && !S.avisado[S.fase]) { S.avisado[S.fase] = true; sonarAviso(); }
+        } else {
+          var km = recta * FACTOR_RUTA / 1000;
+          if (S.ruta) { var l = porRecorrer(S.ll, q.destino); km = 0; for (var k = 1; k < l.length; k++) km += metros(l[k - 1], l[k]) / 1000; }
+          cuerpo = (q.aRecoger ? 'Para llegar a recoger' : 'Para llegar a la entrega') + ' le faltan unos <b>' + coma(km) +
+                   ' km</b>, como <b>' + Math.max(1, Math.round(km / 20 * 60)) + ' min</b>.';
+        }
+      }
+      var antes = seg < 60 ? seg + ' s' : Math.round(seg / 60) + ' min';
+      vivo = fresca ? '<div class="seg-vivo"><i></i>En vivo · hace ' + antes + '</div>'
+                    : '<div class="seg-vivo viejo"><i></i>Sin señal nueva hace ' + antes + '. El conductor puede tener la pantalla apagada o estar en otra app.</div>';
+    }
+    $('seg-est').innerHTML = barra + '<b>' + esc(TIT_SEG[p.estado] || '') + '</b><br>' + cuerpo + vivo;
+  }
+
+  function soltarSeg() {
+    if (S.id) { try { localStorage.removeItem('ytl-rastro-' + S.id); } catch (e) {} }
+    if (S.capa && mapS) mapS.removeLayer(S.capa);
+    S = nuevoSeg(null);
+  }
+
+  function vistaSeg() {
+    var v = $('p-pedidos').classList.contains('on') && $('seg').style.display === 'block';
+    var a = document.querySelector('.app');
+    if (a.classList.contains('siguiendo') === v) return;
+    a.classList.toggle('siguiendo', v);
+    if (!v && map) setTimeout(function () { map.invalidateSize(); }, 80);
   }
 
   function seguir(p) {
     var caja = $('seg');
-    var hayMoto = p && p.lat_conductor !== null && p.lat_conductor !== undefined;
-    if (!hayMoto) { caja.style.display = 'none'; return; }
+    if (!p || !p.motero_id) { soltarSeg(); caja.style.display = 'none'; vistaSeg(); return; }
+    var t = p.pos_en ? new Date(p.pos_en).getTime() : 0;
+    if (p.id === S.id && S.posEn && t < S.posEn) return;     // respuesta vieja que llego tarde
     caja.style.display = 'block';
-
+    vistaSeg();
     if (!mapS) {
       mapS = L.map('mapa-seg', { zoomControl: false }).setView(CALI, 13);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '&copy; OpenStreetMap'
       }).addTo(mapS);
+      // Si el cliente mueve el mapa, no se le reacomoda por un rato
+      ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) {
+        mapS.getContainer().addEventListener(ev, function () { S.tocado = Date.now(); }, { passive: true });
+      });
     }
-    setTimeout(function () { mapS.invalidateSize(); }, 80);
-
-    if (capaS) mapS.removeLayer(capaS);
-    capaS = L.layerGroup().addTo(mapS);
-
-    var moto = [p.lat_conductor, p.lng_conductor];
-    var rec = (p.lat_recogida === null || p.lat_recogida === undefined) ? null : [p.lat_recogida, p.lng_recogida];
-    var ent = (p.lat_entrega === null || p.lat_entrega === undefined) ? null : [p.lat_entrega, p.lng_entrega];
-
-    if (rec) L.marker(rec, { icon: bolita('#E8590C'), interactive: false }).addTo(capaS);
-    if (ent) L.marker(ent, { icon: bolita('#111827'), interactive: false }).addTo(capaS);
-    L.marker(moto, { icon: iconoMoto(), interactive: false }).addTo(capaS);
-
-    // Antes de recoger va hacia la recogida; despues, hacia la entrega
-    var yendoARecoger = ['aceptado', 'en_camino', 'en_recogida'].indexOf(p.estado) >= 0;
-    var destino = yendoARecoger ? rec : ent;
-
-    if (destino) {
-      var linea = L.polyline([moto, destino], { color: '#E8590C', weight: 5, opacity: .85 }).addTo(capaS);
-      var u = 'https://router.project-osrm.org/route/v1/driving/' +
-              moto[1] + ',' + moto[0] + ';' + destino[1] + ',' + destino[0] +
-              '?overview=full&geometries=geojson';
-      fetch(u).then(function (r) { return r.json(); }).then(function (j) {
-        var g = j && j.routes && j.routes[0] && j.routes[0].geometry;
-        if (g && capaS && mapS.hasLayer(capaS)) {
-          linea.setLatLngs(g.coordinates.map(function (c) { return [c[1], c[0]]; }));
-        }
-      }).catch(function () { });
-      mapS.fitBounds(L.latLngBounds([moto, destino]), { padding: [34, 34], maxZoom: 16 });
-    } else {
-      mapS.setView(moto, 15);
+    mapS.invalidateSize();
+    if (p.id !== S.id) { soltarSeg(); S = nuevoSeg(p.id); S.rastro = leerRastro(p.id); }
+    if (!S.capa) S.capa = L.layerGroup().addTo(mapS);
+    S.p = p;
+    var q = puntosDe(p), fase = q.aRecoger ? 'rec' : 'ent';
+    if (S.estado !== p.estado) { S.estado = p.estado; S.ajustar = true; }
+    if (S.fase !== fase) {
+      S.fase = fase; S.ruta = null; S.rutaDe = null;
+      S.capa.clearLayers(); S.moto = S.hecho = S.falta = null;
+    }
+    if (!S.hecho) {
+      S.hecho = L.polyline([], { color: '#111827', weight: 5, opacity: .55 }).addTo(S.capa);
+      if (q.rec) L.marker(q.rec, { icon: bolita('#E8590C'), interactive: false }).addTo(S.capa);
+      if (q.ent) L.marker(q.ent, { icon: bolita('#111827'), interactive: false }).addTo(S.capa);
     }
 
-    var txt = yendoARecoger ? 'La moto va hacia el punto de recogida.' : 'La moto va hacia donde entregamos.';
-    if (destino) {
-      var km = L.latLng(moto[0], moto[1]).distanceTo(L.latLng(destino[0], destino[1])) / 1000 * FACTOR_RUTA;
-      txt += ' Le faltan unos <b>' + (Math.round(km * 10) / 10).toString().replace('.', ',') +
-             ' km</b>, como <b>' + Math.max(1, Math.round(km / 20 * 60)) + ' min</b>.';
+    if (hayPar(p.lat_conductor, p.lng_conductor)) {
+      var ll = [p.lat_conductor, p.lng_conductor], cambio = !S.ll || S.ll[0] !== ll[0] || S.ll[1] !== ll[1];
+      S.ll = ll; S.posEn = t || Date.now();
+      sumarRastro(ll, S.posEn);
+      S.hecho.setLatLngs(S.rastro.map(function (x) { return x.p; }));
+      if (q.destino && !S.falta) S.falta = L.polyline(porRecorrer(ll, q.destino), { color: '#E8590C', weight: 5, opacity: .9, dashArray: '2 9' }).addTo(S.capa);
+      if (!S.moto) S.moto = L.marker(ll, { icon: iconoMoto(), interactive: false, zIndexOffset: 1000 }).addTo(S.capa);
+      else if (cambio) mover(ll, q.destino);
+      if (q.destino) pedirRuta(ll, q.destino);
     }
-    $('seg-est').innerHTML = txt + '<br><span style="color:var(--m);font-size:13px">Ubicación ' + hace(p.pos_en) + '.</span>';
+
+    // Encuadre: moto y proxima parada. Solo si el mapa se esta viendo y el cliente no lo esta moviendo
+    var puntos = (S.ll ? [S.ll, q.destino] : [q.rec, q.ent]).filter(Boolean);
+    if (mapS.getContainer().offsetWidth && puntos.length) {
+      var lim = L.latLngBounds(puntos), libre = Date.now() - S.tocado > 20000;
+      var salio = S.ll && !mapS.getBounds().pad(-0.1).contains(S.ll);
+      var lejos = Math.min(16, mapS.getBoundsZoom(lim, false, L.point(68, 68))) - mapS.getZoom() >= 1;
+      if (S.ajustar || (libre && (salio || lejos))) {
+        mapS.fitBounds(lim, { padding: [34, 34], maxZoom: 16, animate: !S.ajustar });
+        S.ajustar = false;
+      }
+    }
+    textoSeg();
   }
+
+  // Cada 3 segundos se pregunta solo por el pedido que se esta siguiendo
+  var pidiendoSeg = false;
+  setInterval(function () {
+    if (!S.id || document.hidden || !$('p-pedidos').classList.contains('on')) return;
+    textoSeg();
+    if (pidiendoSeg) return;
+    pidiendoSeg = true;
+    var id = S.id;
+    sb.from('pedidos').select('*').eq('id', id).single().then(function (r) {
+      pidiendoSeg = false;
+      if (r.error || !r.data || S.id !== id) return;
+      if (r.data.estado !== S.estado) { cargarPedidos(); return; }   // cambio de paso: repintar todo
+      seguir(r.data);
+    }, function () { pidiendoSeg = false; });
+  }, 3000);
 
   // Avisar cuando algo pasa con el pedido: que ya hay moto, que llegó a
   // recoger, que va en camino, que lo entregaron. El cliente no está
@@ -1403,12 +1551,16 @@
     if (cambio) sonarAviso();
   }
 
+  var yaMostrado = false;
   function pintar(ps, cods) {
     var l = $('lista');
     // Si esta escribiendo el comentario de la calificacion, no se repinta (perderia lo que escribe)
     if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cal-t')) return;
     avisarCambios(ps);
-    seguir(ps.filter(activo)[0]);
+    var conMoto = ps.filter(function (p) { return activo(p) && p.motero_id; })[0];
+    // Al abrir la app con un pedido en curso, se muestra de una el seguimiento
+    if (!yaMostrado) { yaMostrado = true; if (conMoto && $('p-pedir').classList.contains('on')) irA('pedidos'); }
+    seguir(conMoto);
     if (!ps.length) { l.innerHTML = '<div class="vacio">Todavía no tienes pedidos.</div>'; return; }
     l.innerHTML = ps.map(function (p) {
       var cl = p.estado === 'entregado' ? ' v' : p.estado === 'cancelado' ? ' r' : '';
@@ -1533,6 +1685,7 @@
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x.dataset.t === t); });
     document.querySelectorAll('.pag').forEach(function (p) { p.classList.remove('on'); });
     $('p-' + t).classList.add('on');
+    vistaSeg();
     if (t === 'pedidos') cargarPedidos();
   }
   document.querySelectorAll('nav button').forEach(function (b) {
