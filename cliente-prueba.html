@@ -159,6 +159,10 @@
   .olv { display:block; margin:10px auto 0; border:0; background:transparent; color:var(--n); font-weight:600; font-size:14px; cursor:pointer; font-family:inherit; }
   .nueva-c { position:fixed; inset:0; z-index:3000; background:rgba(17,24,39,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
   .nueva-c > div { background:#fff; border-radius:16px; padding:18px; width:100%; max-width:380px; }
+  .dato { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid #F1EFE8; font-size:15px; }
+  .dato span { color:var(--m); }
+  .dato b { letter-spacing:.5px; text-align:right; }
+  .dato-n { display:block; color:var(--m); margin-top:8px; font-size:12px; }
   .ay-wa { display:block; text-align:center; text-decoration:none; background:#16A34A; color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; margin-bottom:6px; }
   #nc-ok, #cl-ok, #ay-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .nueva-c input { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; margin:4px 0 8px; font-family:inherit; }
@@ -453,6 +457,30 @@
     s.style.display = abrir ? 'block' : 'none';
     b.classList.toggle('ab', abrir); b.querySelector('i').textContent = abrir ? '▴' : '▾';
   });
+  // ---------- Datos ocultos en Mi cuenta ----------
+  function equis(n) { return new Array(Math.max(0, n) + 1).join('x'); }
+  function taparNombre(t) {   // "Carlos Pérez" -> "Carxxx Pxxxx"
+    return String(t || '').trim().split(/\s+/).map(function (p, k) {
+      var deja = k === 0 ? Math.min(3, p.length) : 1;
+      return p.slice(0, deja) + equis(p.length - deja);
+    }).join(' ');
+  }
+  function taparCelular(t) {  // "3151234567" -> "315 xxx xxxx"
+    var d = String(t || '').replace(/\D/g, '');
+    if (d.length < 4) return equis(d.length);
+    return d.slice(0, 3) + ' ' + equis(Math.min(3, d.length - 3)) + (d.length > 6 ? ' ' + equis(d.length - 6) : '');
+  }
+  function taparCorreo(t) {   // "carlos@gmail.com" -> "caxxxx@gmail.com"
+    var s = String(t || ''), i = s.indexOf('@');
+    if (i < 1) return equis(s.length);
+    var u = s.slice(0, i), deja = Math.min(2, u.length);
+    return u.slice(0, deja) + equis(u.length - deja) + s.slice(i);
+  }
+  function taparDireccion(d, ciudad) {   // "Calle 5 # 38-10" -> "Calle xxxxxxx, Cali"
+    var p = String(d || '').trim().split(/\s+/), primero = p.shift() || '';
+    return primero + (p.length ? ' ' + equis(Math.min(8, p.join('').length)) : '') + (ciudad ? ', ' + ciudad : '');
+  }
+
   // ---------- Mesa de ayuda: WhatsApp de Ya te llega y mensaje que llega al panel (Incidencias) ----------
   var AYUDA_WA = '';            // celular de ayuda, 10 digitos (ej. 3001234567). Vacio = no se muestra el boton
   var ultimoPedidoId = null;    // se une al mensaje si es "Problema con un pedido"
@@ -1258,8 +1286,12 @@
     iniciarMapa();
     cargarTarifas();
     ponerAyudaWa();
-    $('datos').innerHTML = '<b>' + esc(cli.nombre) + '</b><br>Celular: ' + esc(cli.celular) + '<br>Correo: ' + esc(cli.correo) +
-      '<br>Dirección: ' + esc(cli.direccion) + ', ' + esc(cli.barrio) + ', ' + esc(cli.ciudad);
+    // Datos tapados, como en los bancos: solo una pista para que el dueño los reconozca
+    $('datos').innerHTML = '<div class="dato"><span>Nombre</span><b>' + esc(taparNombre(cli.nombre)) + '</b></div>' +
+      '<div class="dato"><span>Celular</span><b>' + esc(taparCelular(cli.celular)) + '</b></div>' +
+      '<div class="dato"><span>Correo</span><b>' + esc(taparCorreo(cli.correo)) + '</b></div>' +
+      '<div class="dato"><span>Dirección</span><b>' + esc(taparDireccion(cli.direccion, cli.ciudad)) + '</b></div>' +
+      '<small class="dato-n">Por tu seguridad, tus datos se muestran ocultos.</small>';
     cargarPedidos();
     if (navigator.permissions && navigator.permissions.query && navigator.geolocation) {
       navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
