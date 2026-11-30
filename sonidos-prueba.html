@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ya te llega - Escoger sonido</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root { --n:#E8590C; --g:#1F2937; --c:#FFF6E5; --m:#5F5E5A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--g); background:#EDEAE0; }
+  .app { max-width:460px; margin:0 auto; min-height:100vh; background:#fff; padding:16px 16px 40px; }
+  h1 { font-size:22px; margin:6px 0 4px; }
+  p.s { color:var(--m); margin:0 0 14px; font-size:14px; line-height:1.45; }
+  .op { border:1px solid #E5E7EB; border-radius:14px; padding:12px; margin-bottom:12px; }
+  .op.actual { background:#F9FAFB; }
+  .op h2 { font-size:17px; margin:0 0 2px; }
+  .op small { display:block; color:var(--m); margin-bottom:8px; }
+  .op .b { display:flex; gap:8px; }
+  .op button { flex:1; border:0; border-radius:12px; padding:13px 8px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; background:var(--n); color:#fff; }
+  .op button.av { background:#fff; color:var(--n); border:1.5px solid var(--n); }
+  .nota { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <img src="logo.png" alt="Ya te llega" width="64" height="64">
+  <h1>Escoge el sonido</h1>
+  <p class="s">Toca cada botón y escucha. <b>Pedido nuevo</b> es lo que oye el conductor cuando le entra un mandado. <b>Aviso</b> es lo que oye el cliente cuando algo pasa con su pedido.</p>
+  <div class="nota">Sube el volumen del celular y quita el modo silencio antes de probar.</div>
+
+  <div class="op actual"><h2>0. El de ahora</h2><small>Para comparar. Suave y bajito.</small>
+    <div class="b"><button data-s="0" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="0" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>1. Timbre fuerte</h2><small>Las mismas notas de ahora, pero con más cuerpo y mucho más volumen.</small>
+    <div class="b"><button data-s="1" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="1" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>2. Pito de domicilio</h2><small>Dos tonos que se alternan rápido, como un pito. El que más se oye en la calle.</small>
+    <div class="b"><button data-s="2" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="2" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>3. Campana</h2><small>Ding-dong de campana, fuerte pero agradable.</small>
+    <div class="b"><button data-s="3" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="3" data-t="aviso">▶ Aviso</button></div></div>
+</div>
+<script>
+(function () {
+  var ctx = null, salida = null;
+  function preparar() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Compresor: deja subir el volumen sin que el sonido se rompa
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.12;
+      salida = ctx.createGain(); salida.gain.value = 1;
+      salida.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  function nota(hz, desde, dura, vol, tipo, destino) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo || 'sine';
+    o.frequency.setValueAtTime(hz, desde);
+    g.gain.setValueAtTime(0.0001, desde);
+    g.gain.exponentialRampToValueAtTime(vol, desde + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, desde + dura);
+    o.connect(g); g.connect(destino || salida);
+    o.start(desde); o.stop(desde + dura + 0.03);
+  }
+  // Nota con cuerpo: tono base + triangulo una octava arriba
+  function notaGorda(hz, desde, dura, vol) {
+    nota(hz, desde, dura, vol, 'triangle');
+    nota(hz * 2, desde, dura * 0.8, vol * 0.35, 'sine');
+    nota(hz, desde, dura, vol * 0.5, 'square');
+  }
+  // Campana: varias frecuencias que se apagan despacio
+  function campana(hz, desde, vol) {
+    [[1, 1, 1.6], [2.0, 0.5, 1.1], [3.0, 0.25, 0.7], [4.2, 0.15, 0.5]].forEach(function (x) {
+      nota(hz * x[0], desde, x[2], vol * x[1], 'sine');
+    });
+  }
+  var S = {
+    0: { // el de ahora (ytl.js)
+      alerta: function (t) { nota(784, t, 0.15, 0.26, 'sine', ctx.destination); nota(1047, t + 0.16, 0.15, 0.26, 'sine', ctx.destination); nota(1319, t + 0.32, 0.30, 0.26, 'sine', ctx.destination); },
+      aviso: function (t) { nota(659, t, 0.14, 0.18, 'sine', ctx.destination); nota(988, t + 0.15, 0.26, 0.18, 'sine', ctx.destination); }
+    },
+    1: {
+      alerta: function (t) { for (var k = 0; k < 2; k++) { var d = t + k * 0.75; notaGorda(784, d, 0.16, 0.9); notaGorda(1047, d + 0.17, 0.16, 0.9); notaGorda(1319, d + 0.34, 0.32, 0.9); } },
+      aviso: function (t) { notaGorda(659, t, 0.16, 0.8); notaGorda(988, t + 0.17, 0.30, 0.8); }
+    },
+    2: {
+      alerta: function (t) { for (var k = 0; k < 6; k++) nota(k % 2 ? 1175 : 880, t + k * 0.14, 0.13, 0.75, 'square'); },
+      aviso: function (t) { nota(880, t, 0.12, 0.7, 'square'); nota(1175, t + 0.15, 0.18, 0.7, 'square'); }
+    },
+    3: {
+      alerta: function (t) { campana(988, t, 0.9); campana(784, t + 0.45, 0.9); campana(988, t + 1.0, 0.9); campana(784, t + 1.45, 0.9); },
+      aviso: function (t) { campana(988, t, 0.85); campana(784, t + 0.45, 0.85); }
+    }
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-s]'); if (!b) return;
+    preparar();
+    S[b.dataset.s][b.dataset.t](ctx.currentTime + 0.05);
+    if (navigator.vibrate) { try { navigator.vibrate(b.dataset.t === 'alerta' ? [140, 80, 140] : 90); } catch (x) {} }
+  });
+})();
+</script>
+</body>
+</html>
