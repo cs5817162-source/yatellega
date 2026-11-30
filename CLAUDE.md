@@ -38,7 +38,7 @@ Antes de empezar: `git fetch` y mirar `git log HEAD..origin/main`.
 | `conductor.html` | Conductor: registro con documentos, conectarse, ofertas, ruta, entrega con código y foto, ganancias |
 | `panel.html` | Administrador: en vivo, resumen, conductores, clientes, incidencias, finanzas, calificaciones |
 | `motero.html` | Solo redirige a `conductor.html` (enlaces viejos) |
-| `cliente-prueba.html`, `conductor-prueba.html`, `panel-prueba.html` | Copias para probar cambios antes de pasarlos a producción. Iguales a producción desde el 30-nov-2026 |
+| `cliente-prueba.html`, `conductor-prueba.html`, `panel-prueba.html` | Copias para probar cambios antes de pasarlos a producción. Desde el 29-nov-2026 van adelante de producción (pago visible, incidencias, perfiles, menú del conductor) |
 | `ytl.js`, `ytl.css` | Código común: cliente Supabase, sesión por pantalla, sonido |
 | `base-de-datos/` | SQL numerados y ya corridos en Supabase |
 | `MEJORAS.md` | Lecciones aprendidas de otras apps de domicilios |
