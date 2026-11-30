@@ -38,7 +38,7 @@ Antes de empezar: `git fetch` y mirar `git log HEAD..origin/main`.
 | `conductor.html` | Conductor: registro con documentos, conectarse, ofertas, ruta, entrega con código y foto, ganancias |
 | `panel.html` | Administrador: en vivo, resumen, conductores, clientes, incidencias, finanzas, calificaciones |
 | `motero.html` | Solo redirige a `conductor.html` (enlaces viejos) |
-| `cliente-prueba.html`, `conductor-prueba.html`, `panel-prueba.html` | Copias para probar cambios antes de pasarlos a producción. Desde el 29-nov-2026 van adelante de producción (pago visible, incidencias, perfiles, menú del conductor) |
+| `cliente-prueba.html`, `conductor-prueba.html`, `panel-prueba.html` | Copias para probar cambios antes de pasarlos a producción. El 29-nov-2026 pasaron a producción (pago visible, incidencias, perfiles, menú del conductor): hoy van iguales |
 | `ytl.js`, `ytl.css` | Código común: cliente Supabase, sesión por pantalla, sonido |
 | `base-de-datos/` | SQL numerados y ya corridos en Supabase |
 | `MEJORAS.md` | Lecciones aprendidas de otras apps de domicilios |
@@ -115,13 +115,13 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
   (`cancelado`, `motivo_cierre = 'sin_conductor'`) y ya no se puede tomar.
   «Llegó tarde» salta a los `tarifas.tarde_min` desde `aceptado_en`.
 - `revisar_pedidos()` hace ambas cosas: corre cada minuto con `pg_cron` y
-  también la piden las copias de prueba mientras están abiertas.
+  también la piden las pantallas mientras están abiertas.
 - El tope de 5 en 24 h de `pedir_ayuda` cuenta solo mensajes «Ayuda: …».
 
 ### Perfiles (script 19)
 
-- `perfil.js` (solo copias de prueba): foto, datos tapados, editar datos y
-  contraseña. Al pasar a producción hay que agregarlo igual que `sonido.js`.
+- `perfil.js` (cliente y conductor): foto, datos tapados, editar datos y
+  contraseña.
 - `foto_perfil` en `clientes` y `moteros`, archivo
   `<auth.uid()>/perfil-….jpg`. La otra persona la ve solo con el pedido en
   curso (`foto_contraparte` y regla `perfil_contraparte_lee`).
@@ -129,7 +129,7 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
   el cliente ve su promedio con `mi_calificacion_cliente`.
 - `pedir_ayuda_conductor`: llega a Incidencias.
 
-### Menú del conductor (copia de prueba)
+### Menú del conductor
 
 - `conductor-menu.js` y `conductor-menu.css`: menú oscuro (ganancias,
   recorridos, configuración, guías, seguridad, ayuda). Se cierra solo cuando
@@ -138,8 +138,6 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
   guías y consejos.
 - Meta diaria, app de navegación, tema del mapa y contacto de confianza se
   guardan solo en el celular.
-- Al pasar a producción van juntos: `perfil.js`, `textos-conductor.js`,
-  `conductor-menu.js` y `conductor-menu.css`.
 
 ### Cómo cambiar la base de datos
 

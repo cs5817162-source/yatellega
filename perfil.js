@@ -1,6 +1,5 @@
-// Perfil: foto, datos tapados y contraseña. Lo usan las pantallas de prueba.
-// Al pasar a produccion hay que agregar <script src="perfil.js"></script>
-// despues de ytl.js en cliente.html y conductor.html.
+// Perfil: foto, datos tapados y contraseña. Lo usan cliente y conductor.
+// Va cargado despues de ytl.js en las dos pantallas.
 (function () {
   var css = document.createElement('style');
   css.textContent =

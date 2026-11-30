@@ -69,6 +69,12 @@
   .man small { color:var(--m); font-size:13px; }
   .tag { margin-left:auto; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap; background:#F1F1F1; color:#444; }
   .tag.r { background:#FCE4E4; color:#8A1020; } .tag.v { background:#DDF7E3; color:#14532D; } .tag.a { background:#FFF0D6; color:#7A4A00; } .tag.n { background:var(--peach); color:var(--peacht); }
+  #alerta-inc { display:none; width:100%; align-items:center; justify-content:space-between; gap:12px; text-align:left; border:1.5px solid #F5B5B5; background:#FCE4E4; color:#8A1020; border-radius:16px; padding:14px 16px; margin-bottom:14px; font:inherit; cursor:pointer; }
+  #alerta-inc b { display:block; font-size:16px; } #alerta-inc small { font-size:13px; } #alerta-inc em { font-style:normal; font-weight:800; white-space:nowrap; }
+  .quienes { margin-top:10px; } .quienes div.q { display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid #EEE; padding-top:8px; margin-top:8px; font-size:14px; }
+  .quienes .q span { width:100%; } .quienes .q a { text-decoration:none; }
+  .tag.pg { display:inline-block; margin:0; background:#DDF7E3; color:#14532D; }
+  .tag.pg.nq { background:#F1E4FA; color:#5B1478; }
   .ruta { margin:10px 0 6px; font-size:14px; font-weight:600; }
   .ruta div { display:flex; gap:8px; align-items:center; margin:4px 0; }
   .ruta i { width:8px; height:8px; border-radius:50%; flex:none; }
@@ -164,6 +170,7 @@
     <!-- EN VIVO -->
     <section class="view on" id="v-vivo">
       <div class="hd"><div><h1>En vivo</h1><div class="sub">Ya te llega · tu operación de un vistazo</div></div><span class="pill v"><i></i>En vivo</span></div>
+      <button type="button" id="alerta-inc"></button>
       <div class="kpis">
         <div class="k"><small>Mandados hoy</small><b id="k-ped">0</b><span id="k-ped2">0 completados</span></div>
         <div class="k"><small>Ingresos hoy</small><b id="k-ing">$0</b><span>De mandados completados</span></div>
@@ -279,8 +286,8 @@
       <div class="card"><h3>Cómo se usa</h3><ul class="lista-ay">
         <li><b>Conductores nuevos:</b> se registran solos en su enlace y suben sus documentos. Entra a Conductores, revisa las fotos con "Ver datos y documentos" y toca Aprobar.</li>
         <li><b>Pedidos:</b> el cliente pide, el conductor aprobado y conectado recibe la oferta y la acepta. Lo ves en En vivo.</li>
-        <li><b>Nadie lo tomó:</b> si un mandado lleva más de 10 minutos sin conductor, aparece en Incidencias con botones para llamar o escribirle al cliente.</li>
-        <li><b>Incidencias:</b> registra a mano lo que pase (maltrato, tardanza, cancelaciones) y ciérralas cuando se resuelvan.</li>
+        <li><b>Nadie lo tomó:</b> si en 5 minutos ningún conductor toma el mandado, se cierra solo, el cliente recibe el aviso y queda una incidencia.</li>
+        <li><b>Incidencias:</b> entran solas las cancelaciones, las tardanzas (45 minutos), las novedades del conductor y las malas calificaciones. También puedes registrar a mano. Ciérralas cuando se resuelvan.</li>
         <li><b>Cifras:</b> en Resumen escoges Hoy, 7 días o 30 días y puedes exportar a CSV.</li>
       </ul></div>
     </section>
@@ -291,7 +298,11 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="ytl.js"></script>
+<script src="sonido.js"></script>
 <script>
+// Cómo paga el cliente: mismo texto en En vivo, Resumen y Finanzas
+function pagoTxt(f) { return f === 'nequi' ? '📱 Pago Nequi' : '💵 Pago en efectivo'; }
+function pagoTag(f) { return '<span class="tag pg' + (f === 'nequi' ? ' nq' : '') + '">' + pagoTxt(f) + '</span>'; }
 (function () {
   var D = { mot: [], cli: [], ped: [], inc: [], cal: [] };
   // Promedio de estrellas: "4,8" o null si no hay
@@ -334,7 +345,12 @@
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
   }
 
+  // El servidor cierra los pedidos que nadie tomó y marca los atrasados antes de leer
+  function revisar() { return sb.rpc('revisar_pedidos').then(function () {}, function () {}); }
   function cargar() {
+    revisar().then(leer);
+  }
+  function leer() {
     Promise.all([
       sb.from('moteros').select('*').order('creado_en', { ascending: false }),
       sb.from('clientes').select('*').order('creado_en', { ascending: false }),
@@ -369,17 +385,35 @@
     a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv;charset=utf-8' }));
     a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
   }
-  function sinMotero() { return D.ped.filter(function (p) { return p.estado === 'nuevo' && Date.now() - new Date(p.creado_en).getTime() > 10 * 60000; }); }
-  function abiertas() { return D.inc.filter(function (i) { return !i.resuelta; }).length + sinMotero().length; }
+  function abiertas() { return D.inc.filter(function (i) { return !i.resuelta; }).length; }
+  // Alerta cuando entra una incidencia nueva (al abrir el panel no suena)
+  var vistasInc = null;
+  function avisarInc() {
+    var nuevas = vistasInc && D.inc.some(function (i) { return !i.resuelta && !vistasInc[i.id]; });
+    vistasInc = {};
+    D.inc.forEach(function (i) { vistasInc[i.id] = 1; });
+    if (nuevas) sonarAviso();
+  }
+  // Los navegadores solo dejan sonar después de tocar la pantalla
+  document.addEventListener('pointerdown', function () { prepararSonido(); }, { once: true });
 
   /* ---------- render ---------- */
   function render() {
     var pend = D.mot.filter(function (m) { return m.estado === 'pendiente'; }).length;
     setBg('bg-mot', pend); setBg('bg-inc', abiertas());
+    avisarInc();
     renderVivo(); renderResumen(); renderMoteros(); renderClientes(); renderInc();
+  }
+  // Franja en En vivo: las incidencias se ven sin tener que buscarlas
+  function renderAlerta() {
+    var l = D.inc.filter(function (i) { return !i.resuelta; });
+    $('alerta-inc').style.display = l.length ? 'flex' : 'none';
+    if (!l.length) return;
+    $('alerta-inc').innerHTML = '<span><b>⚠️ ' + l.length + (l.length === 1 ? ' incidencia por revisar' : ' incidencias por revisar') + '</b><small>La última: ' + esc(l[0].tipo) + ' · ' + hace(l[0].creado_en) + '</small></span><em>Ver ›</em>';
   }
 
   function renderVivo() {
+    renderAlerta();
     var hoy = dia0(Date.now());
     var ph = D.ped.filter(function (p) { return dia0(p.creado_en) === hoy; });
     var ent = ph.filter(function (p) { return p.estado === 'entregado'; });
@@ -396,7 +430,8 @@
       var e = ETQ[p.estado];
       return '<div class="man"><div class="t"><span class="ic' + (p.motero_id ? ' az' : '') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l3-6h-4M14 11l2 6M14 11h4"/></svg></span><div><b>' + esc(nombreCli(p.cliente_id)) + '</b><small>' + (p.motero_id ? esc(nombreMot(p.motero_id)) : 'Sin conductor todavía') + '</small></div><span class="tag ' + e[1] + '">' + e[0] + '</span></div>' +
         '<div class="ruta"><div><i style="background:#16181B"></i>' + esc(p.direccion_recogida) + (p.barrio_recogida ? ', ' + esc(p.barrio_recogida) : '') + '</div><div><i style="background:#E8590C"></i>' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + '</div></div>' +
-        '<div class="pie"><span>' + esc(SNOM[p.servicio] || p.servicio) + ' · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + hace(p.creado_en) + '</span><b>' + fmt(p.precio_cop) + '</b></div></div>';
+        '<div style="margin-top:8px">' + pagoTag(p.forma_pago) + '</div>' +
+        '<div class="pie"><span>' + esc(SNOM[p.servicio] || p.servicio) + ' · ' + hace(p.creado_en) + '</span><b>' + fmt(p.precio_cop) + '</b></div></div>';
     }).join('') : '<div class="vacio">No hay mandados en curso.</div>';
   }
 
@@ -445,9 +480,9 @@
     });
     $('ren').innerHTML = filas.length ? '<table class="tabla"><tr><th>Conductor</th><th>Completados</th><th>Ingresos</th><th>Ganó el conductor</th></tr>' + filas.map(function (f) { return '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + f[1] + '</td><td>' + fmt(f[2]) + '</td><td>' + fmt(f[3]) + '</td></tr>'; }).join('') + '</table>' : '<div class="vacio">Todavía no hay conductores activos.</div>';
     $('csv-ren').onclick = function () { csv('rendimiento-conductores.csv', [['Conductor', 'Completados', 'Ingresos', 'Gano el conductor']].concat(filas)); };
-    $('det').innerHTML = ps.length ? '<table class="tabla"><tr><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Conductor</th><th>Precio</th><th>Entrega</th></tr>' + ps.slice(0, 15).map(function (p) {
+    $('det').innerHTML = ps.length ? '<table class="tabla"><tr><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Conductor</th><th>Precio</th><th>Pago</th><th>Entrega</th></tr>' + ps.slice(0, 15).map(function (p) {
       var e = ETQ[p.estado]; var d = new Date(p.creado_en);
-      return '<tr><td>' + d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(nombreCli(p.cliente_id)) + '</td><td><span class="tag ' + e[1] + '" style="margin:0">' + e[0] + '</span></td><td>' + (p.motero_id ? esc(nombreMot(p.motero_id)) : 'Sin asignar') + '</td><td>' + fmt(p.precio_cop) + '</td><td>' + (p.foto_entrega ? '<button class="btn w sm" type="button" data-pfoto="' + p.id + '">Ver foto</button>' : (p.estado === 'entregado' ? '<small style="color:#B91C1C">Sin foto</small>' : '')) + '</td></tr>';
+      return '<tr><td>' + d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(nombreCli(p.cliente_id)) + '</td><td><span class="tag ' + e[1] + '" style="margin:0">' + e[0] + '</span></td><td>' + (p.motero_id ? esc(nombreMot(p.motero_id)) : 'Sin asignar') + '</td><td>' + fmt(p.precio_cop) + '</td><td>' + pagoTag(p.forma_pago) + '</td><td>' + (p.foto_entrega ? '<button class="btn w sm" type="button" data-pfoto="' + p.id + '">Ver foto</button>' : (p.estado === 'entregado' ? '<small style="color:#B91C1C">Sin foto</small>' : '')) + '</td></tr>';
     }).join('') + '</table>' : '<div class="vacio">Sin mandados en este período.</div>';
   }
 
@@ -491,27 +526,27 @@
   }
 
   function renderInc() {
-    var sis = sinMotero();
     var cerr = D.inc.filter(function (i) { return i.resuelta; });
     var abi = D.inc.filter(function (i) { return !i.resuelta; });
-    var nAb = abi.length + sis.length;
+    var nAb = abi.length;
     $('inc-f').innerHTML = [['abiertas', 'Abiertas', nAb], ['cerradas', 'Cerradas', cerr.length], ['todas', 'Todas', nAb + cerr.length]].map(function (f) { return '<button class="ch' + (iF === f[0] ? ' on' : '') + '" data-if="' + f[0] + '" type="button">' + f[1] + '<em>' + f[2] + '</em></button>'; }).join('');
     var html = '';
-    function alerta(c) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>'; }
-    if (iF !== 'cerradas') {
-      sis.forEach(function (p) {
-        var c = cliDe(p.cliente_id), tel = c ? c.celular : '';
-        html += '<div class="inc"><div class="t">' + alerta('#C2410C') + '<b>Nadie lo tomó</b><span class="tag a">Abierta</span></div><p>No había ningún conductor que tomara el mandado.</p><div class="meta">' + esc(nombreCli(p.cliente_id)) + ' · lo detectó el sistema · ' + hace(p.creado_en) + '</div>' +
-          (tel ? '<a class="btn full" style="display:block;text-align:center;text-decoration:none" href="tel:+57' + esc(tel) + '">Llamar al cliente</a><a class="btn g full" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/57' + esc(tel) + '">Escribirle por WhatsApp</a>' : '') + '</div>';
-      });
-      abi.forEach(function (i) { html += tarjetaInc(i); });
-    }
+    if (iF !== 'cerradas') abi.forEach(function (i) { html += tarjetaInc(i); });
     if (iF !== 'abiertas') cerr.forEach(function (i) { html += tarjetaInc(i); });
     $('inc-l').innerHTML = html || '<div class="vacio">No hay incidencias aquí.</div>';
   }
   function tarjetaInc(i) {
     var ab = !i.resuelta;
-    return '<div class="inc"><div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + (ab ? '#C2410C' : '#16A34A') + '" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><b>' + esc(i.tipo) + '</b><span class="tag ' + (ab ? 'a' : 'v') + '">' + (ab ? 'Abierta' : 'Resuelta') + '</span></div><p>' + esc(i.descripcion) + '</p><div class="meta">' + esc(i.referencia || '') + ' · ' + hace(i.creado_en) + '</div>' +
+    // Quiénes estaban en el pedido, con botones para llamarlos o escribirles
+    function quien(rol, x) {
+      if (!x) return '';
+      var tel = String(x.celular || '').replace(/\D/g, '');
+      return '<div class="q"><span>' + rol + ': <b>' + esc(x.nombre) + '</b></span>' + (ab && tel ? '<a class="btn sm" href="tel:+57' + esc(tel) + '">Llamar</a>' +
+        '<a class="btn g sm" target="_blank" rel="noopener" href="https://wa.me/57' + esc(tel) + '">WhatsApp</a>' : '') + '</div>';
+    }
+    var personas = quien('Cliente', i.cliente_id ? cliDe(i.cliente_id) : null) + quien('Conductor', i.motero_id ? motDe(i.motero_id) : null);
+    var contacto = personas ? '<div class="quienes">' + personas + '</div>' : '';
+    return '<div class="inc"><div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + (ab ? '#C2410C' : '#16A34A') + '" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><b>' + esc(i.tipo) + '</b><span class="tag ' + (ab ? 'a' : 'v') + '">' + (ab ? 'Abierta' : 'Resuelta') + '</span></div><p>' + esc(i.descripcion) + '</p><div class="meta">' + esc(i.referencia || '') + ' · ' + hace(i.creado_en) + '</div>' + contacto +
       (ab ? '<button class="btn full" data-res="' + i.id + '" type="button">Marcar resuelta</button>' : '') + '</div>';
   }
 
@@ -562,7 +597,7 @@
     var m = motDe(id), cont = $('docs-' + id);
     var lista = [];
     function add(n, val) { if (!val) return; var ps = String(val).split('|'); ps.forEach(function (x, i) { lista.push([n + (ps.length > 1 ? (i ? ' (lado B)' : ' (lado A)') : ''), x]); }); }
-    add('Foto del conductor', m.foto_selfie); add('Licencia', m.foto_licencia); add('Tarjeta de propiedad', m.foto_tarjeta_propiedad); add('SOAT', m.foto_soat); add('Tecnomecánica', m.foto_tecnomecanica);
+    add('Foto de perfil (la ve el cliente)', m.foto_perfil); add('Foto del conductor', m.foto_selfie); add('Licencia', m.foto_licencia); add('Tarjeta de propiedad', m.foto_tarjeta_propiedad); add('SOAT', m.foto_soat); add('Tecnomecánica', m.foto_tecnomecanica);
     add('Moto con la placa', m.foto_moto_placa); add('Moto, otro costado', m.foto_moto_lado);
     add('Pasado judicial', m.foto_pasado_judicial);
     if (!lista.length) { cont.textContent = 'No subió documentos.'; return; }
@@ -572,6 +607,7 @@
       cont.innerHTML = r.data.map(function (u, i) { return u.signedUrl ? '<a target="_blank" rel="noopener" href="' + u.signedUrl + '">' + esc(lista[i][0]) + '</a>' : ''; }).join('');
     });
   }
+  $('alerta-inc').onclick = function () { iF = 'abiertas'; renderInc(); ir('inc'); };
   $('cli-q').addEventListener('input', renderClientes);
   $('cli-f').addEventListener('change', renderClientes);
   $('nuevaI').onclick = function () { $('form').style.display = 'block'; };
@@ -608,6 +644,11 @@
   function enPer(x) { var t = new Date(x.creado_en).getTime(), r = rango(); return t >= r[0] && t < r[1]; }
   function fh(x) { var d = new Date(x); return d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }); }
   function nom(id) { var m = F.mot.filter(function (x) { return x.id === id; })[0]; return m ? m.nombre : '—'; }
+  // Pedidos entregados de un conductor, separados por forma de pago
+  function conteo(m) {
+    var l = F.com.filter(function (c) { return c.motero_id === m; }), n = l.filter(function (c) { return c.forma_pago === 'nequi'; }).length;
+    return '<span class="tag pg">💵 ' + (l.length - n) + ' en efectivo</span> <span class="tag pg nq">📱 ' + n + ' por Nequi</span>';
+  }
   function K(t, v, s) { return '<div class="k"><small>' + t + '</small><b>' + v + '</b><span>' + s + '</span></div>'; }
   function errTxt(e) { var m = (e && (e.message || e.details)) || 'No se pudo. Revisa tu internet.'; return m.replace(/^.*?: /, ''); }
 
@@ -656,11 +697,12 @@
     setBadge(bloq.length + alerta.length);
 
     // Cartera
-    q('#fin-cartera').innerHTML = F.cartera.length ? '<table class="tabla"><tr><th>Conductor</th><th>Comisiones</th><th>Abonos</th><th>Ajustes</th><th>Saldo</th><th>Límite</th><th>Estado</th><th></th></tr>' +
+    q('#fin-cartera').innerHTML = F.cartera.length ? '<table class="tabla"><tr><th>Conductor</th><th>Pedidos por pago</th><th>Comisiones</th><th>Abonos</th><th>Ajustes</th><th>Saldo</th><th>Límite</th><th>Estado</th><th></th></tr>' +
       F.cartera.map(function (x) {
         var est = x.bloqueado ? '<span class="tag r">Bloqueado</span>' : x.alerta ? '<span class="tag a">Alerta ' + x.pct + '%</span>' : x.saldo > 0 ? '<span class="tag n">Debe</span>' : '<span class="tag v">Al día</span>';
         var limT = x.limite == null ? '<span class="sub">pendiente</span>' : fmt(x.limite) + (x.limite_propio ? ' <small class="sub">(propio)</small>' : '') + (x.pct != null ? '<br><small class="sub">' + x.pct + '% usado</small>' : '');
         return '<tr><td><div class="nom"><span class="av">' + esc((x.nombre || '?').charAt(0).toUpperCase()) + '</span><div><b>' + esc(x.nombre) + '</b><small>' + esc(x.estado) + (x.conectado ? ' · conectado' : '') + '</small></div></div></td>' +
+          '<td style="white-space:nowrap">' + conteo(x.motero_id) + '</td>' +
           '<td>' + fmt(x.comisiones) + '</td><td>' + fmt(x.abonos) + '</td><td>' + fmt(x.ajustes) + '</td><td><b>' + fmt(x.saldo) + '</b></td><td>' + limT + '</td><td>' + est + '</td>' +
           '<td style="white-space:nowrap"><button class="btn sm" data-fa="abono" data-m="' + x.motero_id + '" type="button">Abono</button> <button class="btn g sm" data-fa="hist" data-m="' + x.motero_id + '" type="button">Historial</button> <button class="btn w sm" data-fa="limite" data-m="' + x.motero_id + '" type="button">Límite</button> <button class="btn w sm" data-fa="ajuste" data-m="' + x.motero_id + '" type="button">Ajuste</button></td></tr>';
       }).join('') + '</table>' : '<div class="vacio">Todavía no hay conductores.</div>';
@@ -675,7 +717,7 @@
     if (document.activeElement !== q('#fc-umb')) q('#fc-umb').value = umb == null ? '' : umb;
 
     // Movimientos
-    var mov = comP.map(function (x) { return { t: x.creado_en, tipo: 'Comisión', m: x.motero_id, v: x.valor_cop, d: 'Pedido ' + String(x.pedido_id).slice(0, 8) + ' · ' + x.forma_pago }; })
+    var mov = comP.map(function (x) { return { t: x.creado_en, tipo: 'Comisión', m: x.motero_id, v: x.valor_cop, d: 'Pedido ' + String(x.pedido_id).slice(0, 8) + ' · ' + pagoTxt(x.forma_pago) }; })
       .concat(F.abo.filter(enPer).map(function (x) { return { t: x.creado_en, tipo: x.estado === 'anulado' ? 'Abono ANULADO' : 'Abono', m: x.motero_id, v: -x.valor_cop, d: x.medio + (x.referencia ? ' · ref ' + x.referencia : '') + (x.motivo_anulacion ? ' · anulado: ' + x.motivo_anulacion : '') }; }))
       .concat(F.aju.filter(enPer).map(function (x) { return { t: x.creado_en, tipo: 'Ajuste', m: x.motero_id, v: x.valor_cop, d: x.motivo }; }))
       .sort(function (a, b) { return new Date(b.t) - new Date(a.t); });
@@ -740,12 +782,13 @@
     } else if (tipo === 'hist') {
       var com = F.com.filter(function (c) { return c.motero_id === m; }), abo = F.abo.filter(function (a) { return a.motero_id === m; }), aju = F.aju.filter(function (a) { return a.motero_id === m; });
       modal('<h3>Historial de ' + n + '</h3><div class="sub">Saldo hoy: <b>' + fmt(x.saldo || 0) + '</b></div>' +
+        '<div style="margin-top:8px">' + conteo(m) + '</div>' +
         '<h3 style="font-size:15px;margin-top:12px">Abonos</h3>' + (abo.length ? abo.map(function (a) {
           return '<div class="sub" style="border-top:1px solid #EEE;padding:6px 0">' + fh(a.creado_en) + ' · <b>' + fmt(a.valor_cop) + '</b> · ' + esc(a.medio) + (a.referencia ? ' · ref ' + esc(a.referencia) : '') +
             (a.estado === 'anulado' ? ' · <b style="color:#B3162B">ANULADO</b>: ' + esc(a.motivo_anulacion) : ' <button class="btn w sm" data-anular="' + a.id + '" type="button">Anular</button>') + '</div>';
         }).join('') : '<div class="sub">Sin abonos.</div>') +
         '<h3 style="font-size:15px;margin-top:12px">Ajustes</h3>' + (aju.length ? aju.map(function (a) { return '<div class="sub" style="border-top:1px solid #EEE;padding:6px 0">' + fh(a.creado_en) + ' · <b>' + fmt(a.valor_cop) + '</b> · ' + esc(a.motivo) + '</div>'; }).join('') : '<div class="sub">Sin ajustes.</div>') +
-        '<h3 style="font-size:15px;margin-top:12px">Comisiones (' + com.length + ')</h3>' + (com.length ? com.slice(0, 100).map(function (c) { return '<div class="sub" style="border-top:1px solid #EEE;padding:6px 0">' + fh(c.creado_en) + ' · <b>' + fmt(c.valor_cop) + '</b> · pedido ' + String(c.pedido_id).slice(0, 8) + ' · ' + esc(c.forma_pago) + ' · base ' + fmt(c.base_cop) + '</div>'; }).join('') : '<div class="sub">Sin comisiones.</div>') +
+        '<h3 style="font-size:15px;margin-top:12px">Comisiones (' + com.length + ')</h3>' + (com.length ? com.slice(0, 100).map(function (c) { return '<div class="sub" style="border-top:1px solid #EEE;padding:6px 0">' + fh(c.creado_en) + ' · <b>' + fmt(c.valor_cop) + '</b> · pedido ' + String(c.pedido_id).slice(0, 8) + ' · base ' + fmt(c.base_cop) + ' ' + pagoTag(c.forma_pago) + '</div>'; }).join('') : '<div class="sub">Sin comisiones.</div>') +
         '<div class="acc"><button class="btn g" id="fm-x" type="button">Cerrar</button></div><div class="err" id="fm-err" style="color:#B3162B;margin-top:8px"></div>');
       q('#fin-modal-c').querySelectorAll('[data-anular]').forEach(function (b) {
         b.onclick = function () {

@@ -114,26 +114,6 @@ body.mapa #v-oferta .tarj { border:0; background:transparent; padding:0; margin-
 .ilus { display:block; margin:0 auto 4px; border-radius:50%; }
 #v-off h3, #v-espera h3 { font-size:24px; margin:4px 0 4px; font-weight:800; }
 .hs { font-size:17px; color:#6B7280; margin:0 0 6px; }
-#menu { position:fixed; z-index:20; left:14px; top:calc(80px + env(safe-area-inset-top)); width:min(320px, calc(100vw - 28px)); background:#fff; border-radius:20px; padding:16px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
-#menu .mi { display:flex; gap:12px; align-items:center; margin-bottom:6px; }
-#menu .mc { font-size:13px; color:#6B7280; word-break:break-all; }
-/* Mis ganancias: lo que lleva ganado y lo que le debe a Ya te llega */
-#gan { position:fixed; inset:0; z-index:30; background:#fff; overflow-y:auto; padding:0 16px calc(28px + env(safe-area-inset-bottom)); }
-.gan-top { display:flex; align-items:center; gap:14px; padding:calc(14px + env(safe-area-inset-top)) 0 12px; position:sticky; top:0; background:#fff; }
-.gan-top b { font-size:20px; font-weight:800; }
-.gan-x { border:0; background:#F3F4F6; color:#1F2937; width:42px; height:42px; border-radius:50%; font-size:22px; cursor:pointer; font-family:inherit; flex:none; }
-.gan-caja { background:var(--n); color:#fff; border-radius:20px; padding:18px; margin-bottom:12px; }
-.gan-caja small { font-size:15px; opacity:.9; display:block; }
-.gan-caja b { font-size:40px; font-weight:800; display:block; line-height:1.15; }
-.gan-caja span { font-size:14px; opacity:.9; }
-.gan-fila { display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid #E5E7EB; border-radius:14px; padding:14px; margin-bottom:8px; font-size:16px; }
-.gan-fila b { font-size:19px; font-weight:800; white-space:nowrap; }
-.gan-fila.deuda { background:#FCEBEB; border-color:#E8B4B4; color:#791F1F; }
-.gan-h { font-size:17px; font-weight:800; margin:18px 0 8px; }
-.gan-it { border:1px solid #E5E7EB; border-radius:14px; padding:12px 14px; margin-bottom:8px; font-size:15px; line-height:1.45; }
-.gan-it .t { display:flex; justify-content:space-between; gap:10px; font-weight:700; }
-.gan-it .s { color:#6B7280; font-size:14px; }
-.gan-vacio { color:#6B7280; text-align:center; padding:24px 0; font-size:15px; }
 /* Pedido en curso: hoja compacta sobre el mapa, con la ruta detras (como las apps grandes) */
 body.mapa #v-recoger, body.mapa #v-entregar { position:fixed; left:0; right:0; bottom:0; z-index:6; max-width:460px; margin:0 auto; background:#fff; border-radius:28px 28px 0 0; padding:12px 18px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -6px 24px rgba(0,0,0,.18); max-height:72vh; overflow-y:auto; }
 body.mapa #v-recoger .tarj, body.mapa #v-entregar .tarj { border:0; background:transparent; padding:0; margin-bottom:4px; }
@@ -153,6 +133,10 @@ body.mapa #v-recoger .fila, body.mapa #v-entregar .fila { font-size:15px; border
 .det summary::after { content:'⌄'; font-size:20px; line-height:1; color:#6B7280; }
 .det[open] summary::after { content:'⌃'; }
 .det .pago { margin-top:4px; font-size:15px; }
+.nov-b { display:block; width:100%; margin-top:10px; border:1.5px solid #D6D8DB; background:#fff; color:#374151; border-radius:12px; padding:12px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.nov { margin-top:10px; } .nov.oculto { display:none; }
+.nov select, .nov textarea { width:100%; box-sizing:border-box; border:1.5px solid #D6D8DB; border-radius:12px; padding:11px; font:inherit; font-size:16px; margin-bottom:8px; background:#fff; }
+.nov-msg { font-size:14px; font-weight:600; text-align:center; margin-top:8px; }
 .det .luego { font-size:14px; color:#4B5563; margin-top:8px; line-height:1.4; }
 body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
 .vivo-nota { font-size:12px; line-height:1.35; color:#92400E; background:#FFF7ED; border-radius:10px; padding:8px 10px; margin-top:8px; }
@@ -161,7 +145,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
 .o-gan b { font-size:34px; font-weight:800; }
 .o-gan small { font-size:14px; color:#6B7280; }
 .o-seg { font-size:12px; color:#6B7280; margin-top:4px; }
-</style></head>
+</style><link rel="stylesheet" href="conductor-menu.css"></head>
 <body>
 <div class="app">
   <div class="top">
@@ -272,6 +256,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     </div>
 
     <div class="cas" id="acepto" role="checkbox" aria-checked="false" tabindex="0"><span class="caja"></span><span>Acepto los términos y que usen mis datos personales, según la ley de Colombia.</span></div>
+    <p style="text-align:center;margin:4px 0"><button class="salir" type="button" data-abre="politicas">Leer las políticas de uso</button></p>
     <button class="grande p" id="enviar" type="button">Enviar mi registro</button>
     <div class="err" id="rerr" role="alert"></div>
     <p class="nota">No puedes recibir pedidos hasta que revisemos tus documentos y te aprobemos.</p>
@@ -294,25 +279,53 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     <button id="btn-loc" type="button" aria-label="Mi ubicación"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2937" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
     <div id="aviso"></div>
   </div>
-  <div id="menu" class="oculto"><div class="mi"><img src="logo.png" alt="" width="56" height="56"><div><b>Ya te llega</b><div class="mc" id="menu-c"></div><div id="menu-cal" style="font-size:15px;font-weight:700;color:#E8590C;margin-top:2px"></div></div></div><button class="grande p" type="button" id="menu-gan">Mis ganancias</button><button class="grande s" type="button" id="menu-son">Sonido: activado</button><button class="grande s" type="button" onclick="salir()">Cerrar sesión</button><button class="grande s" type="button" id="menu-x">Cerrar menú</button></div>
+  <div id="menu" class="oculto">
+    <div class="m-top"><button type="button" id="menu-x" aria-label="Volver al mapa">‹</button></div>
+    <button type="button" class="mi" data-abre="perfil"><span class="foto-c" id="menu-foto"></span><span><b id="menu-c"></b><span id="menu-cal" class="pill-cal">★</span></span></button>
+    <div class="m-stats"><div><small>Pedidos hoy</small><b id="menu-hoy-n">—</b></div><div><small>Pedidos del mes</small><b id="menu-mes-n">—</b></div></div>
+    <div class="m-card"><b>Tu día en Ya te llega</b><span>Ganaste hoy <strong id="menu-hoy">—</strong></span>
+      <div class="m-atajos">
+        <button type="button" id="a-gan" data-abre="ganancias"><span>Mi billetera</span></button>
+        <button type="button" id="a-rec" data-abre="recorridos"><span>Recorridos</span></button>
+        <a id="a-gas" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=gasolinera"><span>Gasolineras</span></a>
+      </div>
+    </div>
+    <div id="menu-lista"></div>
+  </div>
+
+  <div id="hoja" class="oculto">
+    <div class="gan-top">
+      <button class="gan-x" id="hoja-x" type="button" aria-label="Volver">‹</button>
+      <b id="hoja-t"></b>
+    </div>
+    <div id="hoja-c"></div>
+  </div>
 
   <div id="gan" class="oculto">
     <div class="gan-top">
-      <button class="gan-x" id="gan-x" type="button" aria-label="Volver">&#8592;</button>
-      <b>Mis ganancias</b>
+      <button class="gan-x" id="gan-x" type="button" aria-label="Volver">‹</button>
+      <b>Ganancias</b>
+      <button type="button" class="gan-der" data-abre="recorridos">Recorridos</button>
     </div>
     <div class="gan-caja">
-      <small>Ganaste hoy</small>
+      <small id="g-tit">Ganancias de hoy</small>
       <b id="g-hoy">$0</b>
       <span id="g-n">Todavía no has entregado nada hoy</span>
+      <div id="g-meta"></div>
     </div>
-    <div class="gan-fila"><span>Cobraste hoy, en total</span><b id="g-cobro">$0</b></div>
-    <div class="gan-fila deuda"><span>De eso, le debes a Ya te llega</span><b id="g-deuda">$0</b></div>
-    <div class="gan-fila deuda" id="g-cartera-f"><span>Le debes en total a Ya te llega<br><small id="g-lim" style="font-weight:400"></small></span><b id="g-cartera">—</b></div>
-    <div class="gan-fila"><span>Ganaste en los últimos 7 días</span><b id="g-sem">$0</b></div>
-    <h3 class="gan-h">Lo de hoy, uno por uno</h3>
-    <div id="g-lista"></div>
-    <p class="nota">Se cuentan solo los mandados que ya entregaste.</p>
+    <div>
+      <h3 class="gan-h">Saldo de la cuenta</h3>
+      <div class="gan-fila" id="g-cartera-f"><span>Le debes a Ya te llega<small id="g-lim"></small></span><b id="g-cartera">—</b></div>
+      <button type="button" class="m-fila" data-abre="pagos"><span>Mi Nequi</span><em id="g-nequi"></em><i>›</i></button>
+      <h3 class="gan-h">Resumen</h3>
+      <div class="gan-fila"><span>Cobraste hoy, en total</span><b id="g-cobro">$0</b></div>
+      <div class="gan-fila"><span>De eso, le debes a Ya te llega</span><b id="g-deuda">$0</b></div>
+      <div class="gan-fila"><span>Ganaste en los últimos 7 días</span><b id="g-sem">$0</b></div>
+      <div class="gan-fila"><span>Ganaste este mes</span><b id="g-mes">$0</b></div>
+      <h3 class="gan-h">Lo de hoy, uno por uno</h3>
+      <div id="g-lista"></div>
+      <p class="nota">Se cuentan solo los mandados que ya entregaste.</p>
+    </div>
   </div>
 
   <div id="v-off" class="oculto">
@@ -367,6 +380,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     </div>
     <button class="grande p" id="recogi" type="button">Estoy en camino</button>
     <div class="err" id="r-err" role="alert"></div>
+    <div id="r-nov"></div>
   </div>
 
   <div id="v-entregar" class="oculto">
@@ -400,6 +414,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     <button class="grande p" id="voy" type="button">Voy a entregar</button>
     <button class="grande p oculto" id="entregar" type="button">Entregar y cerrar</button>
     <div class="err" id="e-err" role="alert"></div>
+    <div id="e-nov"></div>
   </div>
 
   <div id="v-fin" class="oculto">
@@ -408,12 +423,15 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
       <div class="fila">Ganaste <span class="gan" id="f-gan"></span></div>
       <div class="fila" id="f-pago"></div>
     </div>
+    <div id="cal-cli"></div>
     <button class="grande p" id="otra" type="button">Seguir recibiendo pedidos</button>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="ytl.js"></script>
+<script src="sonido.js"></script>
+<script src="perfil.js"></script>
 <script>
 (function () {
   var vistas = ['carga', 'reg', 'rev', 'off', 'espera', 'oferta', 'recoger', 'entregar', 'fin'];
@@ -425,6 +443,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
 
   function ver(v) {
     actual = v;
+    if (v === 'oferta' && window.__cerrarMenu) window.__cerrarMenu();
     vistas.forEach(function (x) { $('v-' + x).classList.toggle('oculto', x !== v); });
     var conectado = ['espera', 'oferta', 'recoger', 'entregar', 'fin'].indexOf(v) >= 0;
     $('estado').classList.toggle('on', conectado);
@@ -544,6 +563,8 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     }, function () {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
   }
 
+  claveRecuperacion($('auth'));
+  window.__user = function () { return user; };
   entrar($('auth'), 'Entra como conductor', function (u) { user = u; $('auth').style.display = 'none'; ver('carga'); cargarMotero(); });
   setTimeout(function () { if ($('auth').style.display === 'block') $('v-carga').classList.add('oculto'); }, 800);
 
@@ -556,7 +577,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
         // Aviso claro: muchas veces no hay que registrarse de nuevo, sino
         // entrar con el correo que ya se uso la primera vez.
         $('aviso-correo').innerHTML =
-          'Entraste con <b>' + esc(user.email || '') + '</b>.<br>' +
+          'Entraste con <b>' + esc(tapar.correo(user.email)) + '</b>.<br>' +
           'Con este correo todavía no tienes registro de conductor.<br>' +
           'Si ya te habías registrado, fue con otro correo: sal y entra con ese, ' +
           'y vas directo a tu pantalla sin volver a llenar nada.' +
@@ -737,8 +758,11 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
   };
   $('desconectar').onclick = function () { conectar(false).then(function () { ver('off'); }); };
 
+  // El servidor cierra los pedidos que llevan demasiado sin conductor
+  var ultRevision = 0;
   function buscar() {
     if (!mot || actual !== 'espera') return;
+    if (Date.now() - ultRevision > 15000) { ultRevision = Date.now(); sb.rpc('revisar_pedidos').then(function () {}, function () {}); }
     sb.from('pedidos').select('*').eq('estado', 'nuevo').order('creado_en').limit(10).then(function (r) {
       if (actual !== 'espera' || r.error) return;
       var p = (r.data || []).filter(function (x) { return !saltados[x.id]; })[0];
@@ -808,7 +832,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
       if (r.data === true) {
         sb.from('pedidos').select('*').eq('id', id).single().then(function (q) { ped = q.data; mostrarActivo(); });
       } else {
-        saltados[id] = 1; ped = null; $('esp-msg').textContent = 'Otro conductor ya tomó ese pedido.'; ver('espera');
+        saltados[id] = 1; ped = null; $('esp-msg').textContent = 'Ese pedido ya no está disponible: otro conductor lo tomó o se cerró.'; ver('espera');
         // Si no fue otro conductor sino el limite de deuda, se le dice claro
         sb.rpc('mi_cartera').then(function (c) {
           var x = c && !c.error && c.data && c.data[0];
@@ -829,6 +853,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
       $('r-sub').innerHTML = subTxt();
       $('r-luego').textContent = 'Después lo entregas en: ' + dirTxt(ped.direccion_entrega, ped.barrio_entrega);
       pintarContacto('r-ct');
+      pintarNovedad('r-nov');
       pintarR(); ver('recoger');
       verDestino(puntoDe(ped, 'recogida'), '#E8590C');
     } else if (s === 'recogido' || s === 'en_entrega') {
@@ -908,7 +933,10 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
       caja.innerHTML = '<div class="contacto"><span class="av"></span><div class="ct-n"><b></b><small>Cliente</small></div>' +
         '<a class="ct-b" href="tel:+' + n + '" aria-label="Llamar" title="Llamar">' + ICO_TEL + '</a>' +
         '<a class="ct-b wa" href="https://wa.me/' + n + '?text=' + msg + '" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">' + ICO_WA + '</a></div>';
-      caja.querySelector('.av').textContent = (c.nombre || '?').charAt(0).toUpperCase();
+      var av = caja.querySelector('.av');
+      av.className = 'av foto-c'; av.textContent = (c.nombre || '?').charAt(0).toUpperCase();
+      if (c.foto === undefined) { c.foto = null; fotoPerfil.dePedido(pid).then(function (u) { if (u) { c.foto = u; poner(c); } }); }
+      if (c.foto) { av.textContent = ''; var im = document.createElement('img'); im.src = c.foto; im.alt = 'Foto del cliente'; av.appendChild(im); }
       caja.querySelector('.ct-n b').textContent = c.nombre || 'Cliente';
     }
     if (contactoDe[pid]) { poner(contactoDe[pid]); return; }
@@ -920,6 +948,55 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     }, function () {});
   }
 
+  // ---------- El conductor califica al cliente (opcional) ----------
+  function pintarCalCliente(pid) {
+    var c = $('cal-cli');
+    c.innerHTML = '<b>¿Cómo fue el cliente?</b><div class="pf-est">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" data-n="' + n + '" aria-label="' + n + ' estrellas">★</button>';
+    }).join('') + '</div><div class="pf-msg" role="status"></div>';
+    var bs = c.querySelectorAll('button'), msg = c.querySelector('.pf-msg');
+    bs.forEach(function (b) {
+      b.onclick = function () {
+        var n = +b.dataset.n;
+        bs.forEach(function (x) { x.classList.toggle('on', +x.dataset.n <= n); x.disabled = true; });
+        function mal() { bs.forEach(function (x) { x.disabled = false; }); msg.className = 'pf-msg'; msg.textContent = 'No se pudo guardar. Inténtalo de nuevo.'; }
+        sb.rpc('calificar_cliente', { p_id: pid, p_estrellas: n }).then(function (r) {
+          if (r.error || (r.data !== 'ok' && r.data !== 'ya')) { mal(); return; }
+          msg.className = 'pf-msg bien'; msg.textContent = '✓ Gracias por calificar.';
+        }, mal);
+      };
+    });
+  }
+
+  // ---------- Reportar novedad: llega a Incidencias del panel ----------
+  // Cada vez que cambia de pedido o de parada se pinta de nuevo, cerrado
+  function pintarNovedad(id) {
+    var caja = $(id), pid = ped.id;
+    ['r-nov', 'e-nov'].forEach(function (x) { $(x).innerHTML = ''; });
+    caja.innerHTML = '<button type="button" class="nov-b">⚠️ Reportar una novedad</button>' +
+      '<div class="tarj nov oculto"><h2>¿Qué pasó?</h2>' +
+      '<select><option value="">Escoge una opción</option><option>El cliente no contesta</option><option>No encuentro la dirección</option><option>Problema en el punto de recogida</option><option>Problema con la moto</option><option>Voy demorado</option><option>Problema con el cliente</option><option>Otro</option></select>' +
+      '<textarea rows="3" maxlength="1000" placeholder="Cuenta qué pasó (obligatorio si escoges Otro)"></textarea>' +
+      '<button type="button" class="grande p nov-ok">Enviar a Ya te llega</button></div>' +
+      '<div class="nov-msg" role="status"></div>';
+    var abrir = caja.querySelector('.nov-b'), f = caja.querySelector('.nov'), sel = f.querySelector('select'),
+        txt = f.querySelector('textarea'), ok = f.querySelector('.nov-ok'), msg = caja.querySelector('.nov-msg');
+    abrir.onclick = function () { f.classList.toggle('oculto'); msg.textContent = ''; };
+    ok.onclick = function () {
+      if (!sel.value) { msg.textContent = 'Escoge qué pasó.'; return; }
+      if (sel.value === 'Otro' && txt.value.trim().length < 5) { msg.textContent = 'Cuenta qué pasó.'; return; }
+      ok.disabled = true; msg.textContent = 'Enviando…';
+      function mal() { ok.disabled = false; msg.textContent = 'No se pudo enviar. Revisa tu internet e inténtalo de nuevo.'; }
+      sb.rpc('reportar_novedad', { p_pedido: pid, p_tipo: sel.value, p_detalle: txt.value }).then(function (r) {
+        if (r.error) { mal(); return; }
+        ok.disabled = false;
+        if (r.data === 'ok') { sel.value = ''; txt.value = ''; f.classList.add('oculto'); msg.textContent = '✓ Novedad enviada. Ya la ve Ya te llega.'; }
+        else if (r.data === 'limite') msg.textContent = 'Ya enviaste 5 novedades de este pedido.';
+        else mal();
+      }, mal);
+    };
+  }
+
   function prepararEntrega(n) {
     fotoEnt = null; $('foto-ent').value = ''; $('foto-nom').textContent = ''; cerrando = false; limpiarPrev();
     $('e-dir').textContent = dirTxt(ped.direccion_entrega, ped.barrio_entrega);
@@ -927,6 +1004,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
     enlaces('e', ped.direccion_entrega, ped.barrio_entrega, ped.lat_entrega, ped.lng_entrega, ped.calidad_entrega);
     $('e-pago').textContent = textoPago();
     pintarContacto('e-ct');
+    pintarNovedad('e-nov');
     $('e-conf').classList.toggle('oculto', ped.forma_pago !== 'nequi');
     nconf = false; $('cas').classList.remove('sel'); $('cas').querySelector('.caja').textContent = '';
     $('codigo').value = ''; $('err').textContent = ''; $('e-err').textContent = '';
@@ -995,6 +1073,7 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
         ped.estado = 'entregado'; pantallaEncendida();   // ya no se reporta ni se sostiene la pantalla
         $('f-gan').textContent = fmt(ped.ganancia_motero_cop);
         $('f-pago').textContent = ped.forma_pago === 'nequi' ? 'Pago por Nequi confirmado.' : 'Pago en efectivo cobrado: ' + fmt(ped.precio_cop) + '.';
+        pintarCalCliente(ped.id);
         ver('fin');
       } else if (x === 'codigo') e.textContent = 'El código no coincide. Pídeselo de nuevo al cliente.';
       else if (x === 'pago') e.textContent = 'Marca que el pago por Nequi te llegó.';
@@ -1163,117 +1242,12 @@ body.mapa #v-recoger .grande, body.mapa #v-entregar .grande { margin-top:8px; }
   $('btn-loc').addEventListener('click', function () { seguir = true; if (pos && map) map.flyTo(pos, 16); else { watch = null; gps(); } });
   $('btn-menu').addEventListener('click', function () {
     var m = $('menu'); m.classList.toggle('oculto');
-    var c = document.querySelector('#auth input[type=email]'); 
-    if (window.sb) sb.auth.getSession().then(function (r) { var s = r.data && r.data.session; $('menu-c').textContent = s ? s.user.email : ''; });
+    if (!m.classList.contains('oculto') && window.__pintarMenu) window.__pintarMenu();
   });
-  $('menu-x').addEventListener('click', function () { $('menu').classList.add('oculto'); });
-
-  // Silenciar: la app nunca toca el volumen del celular, pero el
-  // conductor puede apagar del todo el aviso si le estorba.
-  function pintarSonido() {
-    $('menu-son').textContent = estaMudo() ? 'Sonido: silenciado' : 'Sonido: activado';
-  }
-  $('menu-son').addEventListener('click', function () {
-    ponerMudo(!estaMudo());
-    if (!estaMudo()) { prepararSonido(); sonarAviso(); }
-    pintarSonido();
-  });
-  pintarSonido();
 })();
 </script>
 
-<script>
-// --------------------- Mis ganancias ---------------------
-// Lo que el conductor lleva ganado, y lo que le debe a Ya te llega de lo
-// que cobro. Sale de los pedidos que ya entrego, no hace falta nada nuevo
-// en la base de datos.
-(function () {
-  function hoyCero() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
-
-  function pintar(filas) {
-    var ini = hoyCero().getTime();
-    var hoy = filas.filter(function (p) { return new Date(p.creado_en).getTime() >= ini; });
-
-    var gHoy = 0, cobro = 0, gSem = 0;
-    hoy.forEach(function (p) { gHoy += (p.ganancia_motero_cop || 0); cobro += (p.precio_cop || 0); });
-    filas.forEach(function (p) { gSem += (p.ganancia_motero_cop || 0); });
-
-    $('g-hoy').textContent = fmt(gHoy);
-    $('g-n').textContent = hoy.length
-      ? (hoy.length === 1 ? '1 mandado entregado' : hoy.length + ' mandados entregados')
-      : 'Todavía no has entregado nada hoy';
-    $('g-cobro').textContent = fmt(cobro);
-    $('g-deuda').textContent = fmt(cobro - gHoy);
-    $('g-sem').textContent = fmt(gSem);
-
-    $('g-lista').innerHTML = hoy.length ? hoy.map(function (p) {
-      var h = new Date(p.creado_en).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-      var pago = p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo';
-      return '<div class="gan-it"><div class="t"><span>' + h + ' · ' + esc(pago) + '</span><span>' + fmt(p.ganancia_motero_cop || 0) + '</span></div>' +
-             '<div class="s">' + esc(p.direccion_entrega || '') + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') +
-             ' · cobraste ' + fmt(p.precio_cop || 0) + '</div></div>';
-    }).join('') : '<div class="gan-vacio">Cuando entregues tu primer mandado de hoy, aparece aquí.</div>';
-  }
-
-  function cargar() {
-    var m = window.__mot && window.__mot();
-    if (!m) { $('g-lista').innerHTML = '<div class="gan-vacio">Entra como conductor para ver tus ganancias.</div>'; return; }
-    var desde = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-    sb.from('pedidos')
-      .select('precio_cop,ganancia_motero_cop,forma_pago,creado_en,direccion_entrega,barrio_entrega')
-      .eq('motero_id', m.id).eq('estado', 'entregado').gte('creado_en', desde)
-      .order('creado_en', { ascending: false })
-      .then(function (r) {
-        if (r.error) { $('g-lista').innerHTML = '<div class="gan-vacio">' + esc(errMsg(r.error)) + '</div>'; return; }
-        pintar(r.data || []);
-      });
-  }
-
-  // Deuda total con Ya te llega (comisiones - abonos), segun la base. El conductor solo la ve.
-  function cartera() {
-    sb.rpc('mi_cartera').then(function (r) {
-      var c = r && !r.error && r.data && r.data[0];
-      if (!c) { $('g-cartera').textContent = '—'; $('g-lim').textContent = ''; return; }
-      $('g-cartera').textContent = fmt(c.saldo);
-      $('g-lim').textContent = c.limite == null ? 'Sin límite configurado'
-        : (c.bloqueado ? 'Llegaste a tu límite de ' + fmt(c.limite) + ': abona para seguir recibiendo pedidos'
-                       : 'Tu límite es ' + fmt(c.limite) + (c.pct != null ? ' (vas en ' + c.pct + '%)' : ''));
-    }, function () {});
-  }
-  window.__cartera = cartera;
-
-  // Su calificacion promedio (de los clientes), al abrir el menu
-  $('btn-menu').addEventListener('click', function () {
-    sb.rpc('mi_calificacion').then(function (r) {
-      var x = r && !r.error && r.data && r.data[0];
-      $('menu-cal').textContent = (x && x.total) ? '★ ' + String(x.promedio).replace('.', ',') + ' · ' + x.total + (x.total === 1 ? ' calificación' : ' calificaciones') : 'Todavía sin calificaciones';
-    }, function () {});
-  });
-
-  // Mientras espera pedidos: aviso si va cerca del limite o ya llego (cada minuto)
-  function avisoLimite() {
-    var esp = $('v-espera');
-    if (!esp || esp.classList.contains('oculto') || document.hidden) return;
-    sb.rpc('mi_cartera').then(function (r) {
-      var x = r && !r.error && r.data && r.data[0], m = $('esp-msg');
-      if (!x || !m) return;
-      if (x.bloqueado) m.textContent = 'Llegaste a tu límite de deuda (' + fmt(x.saldo) + '). No te entran pedidos nuevos hasta que abones a Ya te llega.';
-      else if (x.alerta) m.textContent = 'Vas en ' + x.pct + '% de tu límite de deuda (' + fmt(x.saldo) + ' de ' + fmt(x.limite) + '). Abona pronto para no quedar bloqueado.';
-      else if (/límite de deuda/.test(m.textContent)) m.textContent = '';
-    }, function () {});
-  }
-  setInterval(avisoLimite, 60000);
-  // Y apenas aparece la pantalla de espera
-  if (window.MutationObserver && $('v-espera')) new MutationObserver(function () { if (!$('v-espera').classList.contains('oculto')) setTimeout(avisoLimite, 300); })
-    .observe($('v-espera'), { attributes: true, attributeFilter: ['class'] });
-
-  $('menu-gan').addEventListener('click', function () {
-    $('menu').classList.add('oculto');
-    $('gan').classList.remove('oculto');
-    cargar(); cartera();
-  });
-  $('gan-x').addEventListener('click', function () { $('gan').classList.add('oculto'); });
-})();
-</script>
+<script src="textos-conductor.js"></script>
+<script src="conductor-menu.js"></script>
 <script>(function(){var l=document.getElementById('toplogo');function u(){var r=document.getElementById('v-reg'),a=document.getElementById('auth');var h=(r&&!r.classList.contains('oculto'))||(a&&a.style.display==='block');l.style.display=h?'none':'block';}setInterval(u,300);u();})();</script></body>
 </html>

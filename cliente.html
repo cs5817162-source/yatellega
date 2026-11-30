@@ -119,6 +119,7 @@
   .contacto .ct-b { flex:none; width:40px; height:40px; border-radius:50%; background:#F1EFE8; display:flex; align-items:center; justify-content:center; }
   .contacto .ct-b svg { width:20px; height:20px; fill:none; stroke:var(--g); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .contacto .ct-b.wa svg { stroke:#25D366; width:22px; height:22px; }
+  .sin-moto { background:#FEF3C7; color:#78350F; border-radius:12px; padding:12px; margin-top:10px; line-height:1.5; } .sin-moto b { display:block; }
   .pago { margin-top:14px; }
   .pago p { margin:0 0 2px; font-size:14px; font-weight:600; }
   .cas { display:inline-flex; align-items:center; gap:8px; padding:8px 22px 8px 0; font-size:15px; cursor:pointer; }
@@ -136,7 +137,47 @@
   .ped .est.v { background:#EAF3DE; color:#27500A; } .ped .est.r { background:#FCEBEB; color:#791F1F; }
   .ped .cod { margin-top:6px; background:#fff; border:2px dashed var(--n); border-radius:10px; padding:8px; text-align:center; font-size:14px; }
   .ped .cod b { display:block; font-size:28px; letter-spacing:6px; }
+  #curso .ped { background:#fff; border:1px solid #E5E7EB; }
+  #curso .ped .cod { border-width:2.5px; padding:12px; font-size:15px; }
+  #curso .ped .cod b { font-size:40px; letter-spacing:10px; margin:4px 0; }
+  #curso .fent img { width:100%; border-radius:12px; margin-top:8px; }
+  .otro-b, .volver-b { display:block; width:100%; margin:6px 0 4px; border:1.5px solid var(--n); color:var(--n); background:#fff; border-radius:12px; padding:11px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .volver-b { background:var(--c); margin-bottom:12px; }
+  .hist-b { display:flex; justify-content:space-between; align-items:center; width:100%; margin:4px 0 10px; border:1px solid #E5E7EB; background:#F9FAFB; color:var(--g); border-radius:12px; padding:13px 14px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .hist-b i { font-style:normal; color:var(--n); font-size:16px; }
+  .hist-b.ab { border-color:var(--n); background:var(--c); }
+  .borrar-b { display:block; margin-top:8px; border:0; background:transparent; color:#B91C1C; font-size:13px; font-weight:600; padding:4px 0; cursor:pointer; font-family:inherit; }
+  .borrar-b.todo { width:100%; margin:0 0 10px; border:1.5px solid #FCA5A5; background:#fff; border-radius:12px; padding:10px; font-size:14px; text-align:center; }
+  .borrar-q { margin:8px 0 10px; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:10px 12px; font-size:14px; }
+  .borrar-q small { display:block; color:var(--m); margin-top:2px; }
+  .borrar-acc { display:flex; gap:8px; margin-top:8px; }
+  .borrar-acc button { flex:1; border-radius:10px; padding:9px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; }
+  .borrar-si { border:0; background:#DC2626; color:#fff; }
+  .borrar-no { border:1.5px solid var(--g); background:#fff; color:var(--g); }
+  #p-cuenta .sec { background:#fff; border:1px solid #E5E7EB; margin-top:-4px; margin-bottom:12px; }
+  #p-cuenta .sec label { display:block; font-weight:600; font-size:14px; margin:8px 0 4px; }
+  #p-cuenta .sec input, #p-cuenta .sec textarea, #p-cuenta .sec select { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; font-family:inherit; }
+  .olv { display:block; margin:10px auto 0; border:0; background:transparent; color:var(--n); font-weight:600; font-size:14px; cursor:pointer; font-family:inherit; }
+  .nueva-c { position:fixed; inset:0; z-index:3000; background:rgba(17,24,39,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .nueva-c > div { background:#fff; border-radius:16px; padding:18px; width:100%; max-width:380px; }
+  .dato { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid #F1EFE8; font-size:15px; }
+  .dato span { color:var(--m); }
+  .dato b { letter-spacing:.5px; text-align:right; }
+  .dato-n { display:block; color:var(--m); margin-top:8px; font-size:12px; }
+  .ay-wa { display:block; text-align:center; text-decoration:none; background:#16A34A; color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; margin-bottom:6px; }
+  .cl-tabs { display:flex; gap:6px; background:#F1EFE8; border-radius:12px; padding:4px; margin-bottom:6px; }
+  .ped .cl-tabs button { flex:1; margin:0; border:0; background:transparent; border-radius:9px; padding:9px 6px; font-size:14px; font-weight:700; color:var(--m); cursor:pointer; font-family:inherit; }
+  .ped .cl-tabs button.on { background:#fff; color:var(--n); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .ped .olv { border:0; background:transparent; color:var(--n); margin:8px 0 0; padding:4px 0; }
+  .cl-links { display:flex; justify-content:space-between; }
+  #cl-cod { font-size:24px !important; letter-spacing:8px; text-align:center; }
+  #nc-ok, #cl-ok, #cl-conf, #cl-rec, #ay-ok { display:block; width:100%; margin-top:10px; border:0; background:var(--n); color:#fff; border-radius:12px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .nueva-c input { width:100%; border:1px solid var(--b); border-radius:10px; padding:10px; font-size:16px; margin:4px 0 8px; font-family:inherit; }
+  .cuenta-v { text-align:center; font-size:13px; color:var(--m); margin-top:4px; min-height:18px; }
+  .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
+  .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
   .ped button { margin-top:8px; border:1.5px solid #B91C1C; color:#B91C1C; background:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .ped button.pf-b { margin-top:12px; border:0; background:var(--n); color:#fff; padding:13px; font-size:16px; font-weight:700; }
   .vacio { color:var(--m); font-size:14px; padding:20px 0; text-align:center; }
   nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:460px; background:#fff; border-top:1px solid #E5E7EB; display:flex; justify-content:space-around; padding:6px 0 10px; }
   nav button { border:0; background:transparent; color:var(--m); font-size:12px; padding:6px 18px; border-radius:12px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; }
@@ -204,6 +245,18 @@
       <div class="asa"></div>
 
       <div class="pag on" id="p-pedir">
+        <!-- Pedido en curso: todo en esta misma pantalla (mapa en vivo, código, llamar, foto y calificación) -->
+        <div id="curso" style="display:none">
+          <h1>Tu pedido</h1>
+          <div id="seg" style="display:none">
+            <div id="mapa-seg"></div>
+            <div class="seg-est" id="seg-est"></div>
+          </div>
+          <div id="curso-tarj"></div>
+          <button type="button" class="otro-b" id="otro-b">＋ Hacer otro pedido</button>
+        </div>
+        <div id="formu">
+        <button type="button" class="volver-b" id="volver-b" style="display:none">← Volver a mi pedido en curso</button>
         <h1>¿Qué llevamos hoy?</h1>
         <div class="chips" id="chips">
           <button class="chip sel" type="button">Mandado</button>
@@ -256,20 +309,60 @@
         <div class="err" id="err" role="alert"></div>
         <div class="ok" id="ok"></div>
         <p class="nota">El precio depende de la distancia.</p>
+        </div>
       </div>
 
       <div class="pag" id="p-pedidos">
         <h1>Mis pedidos</h1>
-        <div id="seg" style="display:none">
-          <div id="mapa-seg"></div>
-          <div class="seg-est" id="seg-est"></div>
-        </div>
         <div id="lista"><div class="vacio">Todavía no tienes pedidos.</div></div>
       </div>
 
       <div class="pag" id="p-cuenta">
-        <h1>Cuenta</h1>
-        <div class="ped" id="datos"></div>
+        <h1>Mi cuenta</h1>
+        <div id="pf-cab"></div>
+        <!-- Cada seccion va cerrada y se abre con un clic -->
+        <button type="button" class="hist-b" data-sec="actividad"><span>📊 Mis pedidos del día y del mes</span><i>▾</i></button>
+        <div class="ped sec" id="actividad" style="display:none"></div>
+        <button type="button" class="hist-b" data-sec="datos-f"><span>👤 Mis datos</span><i>▾</i></button>
+        <div class="ped sec" id="datos-f" style="display:none"><div id="datos"></div><button type="button" class="olv" data-sec="datos-ed">✏️ Editar mis datos</button><div id="datos-ed" style="display:none"></div></div>
+        <button type="button" class="hist-b" data-sec="clave-f"><span>🔒 Gestión de contraseña</span><i>▾</i></button>
+        <div class="ped sec" id="clave-f" style="display:none">
+          <div class="cl-tabs"><button type="button" class="on" data-cltab="cambiar">Cambiar contraseña</button><button type="button" data-cltab="recuperar">Recuperar (la olvidé)</button></div>
+          <!-- Cambiar: paso 1 (datos) y paso 2 (codigo del correo) -->
+          <div id="cl-cambiar">
+            <div id="cl-p1">
+              <label for="cl-act">Contraseña actual</label><input type="password" id="cl-act" autocomplete="current-password" placeholder="La que usas para entrar">
+              <label for="cl-cel">Últimos 4 dígitos de tu celular</label><input type="tel" id="cl-cel" inputmode="numeric" maxlength="4" placeholder="Ej. 4567" autocomplete="off">
+              <label for="cl-1">Contraseña nueva</label><input type="password" id="cl-1" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+              <label for="cl-2">Repite la contraseña nueva</label><input type="password" id="cl-2" autocomplete="new-password" placeholder="La misma contraseña">
+              <button type="button" class="cal-ok" id="cl-ok">Continuar</button>
+            </div>
+            <div id="cl-p2" style="display:none">
+              <p style="margin:4px 0 8px">Te enviamos un <b>código de 6 números</b> a <b id="cl-correo"></b>. Escríbelo aquí para confirmar el cambio. Mira también en spam.</p>
+              <label for="cl-cod">Código del correo</label><input type="tel" id="cl-cod" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+              <button type="button" class="cal-ok" id="cl-conf">Confirmar cambio</button>
+              <div class="cl-links"><button type="button" class="olv" id="cl-reenv">Reenviar código</button><button type="button" class="olv" id="cl-atras">Volver</button></div>
+            </div>
+            <div class="cal-err" id="cl-msg"></div>
+          </div>
+          <!-- Recuperar: enlace al correo -->
+          <div id="cl-recuperar" style="display:none">
+            <p style="margin:4px 0 8px">¿No recuerdas tu contraseña? Te enviamos un enlace a <b id="cl-correo2"></b> para crear una nueva.</p>
+            <button type="button" class="cal-ok" id="cl-rec">Enviar enlace a mi correo</button>
+            <div class="cal-err" id="cl-rmsg"></div>
+          </div>
+        </div>
+        <button type="button" class="hist-b" data-sec="ayuda-f"><span>🆘 Ayuda</span><i>▾</i></button>
+        <div class="ped sec" id="ayuda-f" style="display:none">
+          <p style="margin:0 0 8px">¿Tienes un problema con la app o con un pedido? Escríbenos.</p>
+          <a class="ay-wa" id="ay-wa" target="_blank" rel="noopener" style="display:none">Escribir por WhatsApp</a>
+          <label for="ay-tipo">¿Sobre qué es?</label>
+          <select id="ay-tipo"><option>Problema con un pedido</option><option>Problema con la app</option><option>Cobro o pago</option><option>Mi cuenta</option><option>Otro</option></select>
+          <label for="ay-det">Cuéntanos qué pasó</label>
+          <textarea id="ay-det" rows="4" maxlength="1000" placeholder="Ej. el conductor no llegó al punto de recogida"></textarea>
+          <button type="button" class="cal-ok" id="ay-ok">Enviar mensaje</button>
+          <div class="cal-err" id="ay-msg"></div>
+        </div>
         <p style="text-align:center"><button class="salir" type="button" onclick="salir()">Cerrar sesión</button></p>
       </div>
     </div>
@@ -285,6 +378,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="ytl.js"></script>
+<script src="sonido.js"></script>
+<script src="perfil.js"></script>
 <script>
 (function () {
   // ---------------------------------------------------------------
@@ -302,6 +397,7 @@
   var MAX_KM = 40;             // tope de seguridad: mas de esto si se cotiza aparte
   var FACTOR_RUTA = 1.3;       // las motos no van en linea recta
   var SIN_MAPA = 8000;         // precio cuando una direccion no esta en el mapa (lo pone el servidor)
+  var ESPERA_MOTO = 5;         // minutos buscando moto antes de cerrar la solicitud (tabla tarifas)
 
   function cargarTarifas() {
     sb.from('tarifas').select('*').eq('id', 1).maybeSingle().then(function (r) {
@@ -312,6 +408,7 @@
       if (t.max_km) MAX_KM = t.max_km;
       if (t.km_extra_cop) KM_EXTRA = t.km_extra_cop;
       if (t.sin_mapa_cop) SIN_MAPA = t.sin_mapa_cop;
+      if (t.espera_max_min) ESPERA_MOTO = t.espera_max_min;
       FACTOR_RUTA = Number(t.factor_ruta);
       calcular();
     });
@@ -326,7 +423,221 @@
   var SNOM = { paquete: 'Mandado', medicamentos: 'Medicamentos', comida: 'Comida', productos: 'Productos' };
   var ETQ = { nuevo: 'Buscando moto', aceptado: 'Moto asignada', en_camino: 'La moto va a recoger', en_recogida: 'La moto llegó a recoger', recogido: 'Pedido recogido', en_entrega: 'La moto va a entregar', entregado: 'Entregado', cancelado: 'Cancelado' };
 
+  // ---------- Recuperar la contraseña ----------
+  // El enlace del correo trae "type=recovery": al volver se pide la clave nueva.
+  var vieneDeRecuperar = /type=recovery/.test(location.hash);
+  function pedirClaveNueva() {
+    if ($('nueva-c')) return;
+    var d = document.createElement('div'); d.className = 'nueva-c'; d.id = 'nueva-c';
+    d.innerHTML = '<div><h2 style="margin:0 0 6px">Crea tu contraseña nueva</h2>' +
+      '<label for="nc-1">Contraseña nueva</label><input type="password" id="nc-1" autocomplete="new-password" placeholder="Mínimo 6 caracteres">' +
+      '<label for="nc-2">Repítela</label><input type="password" id="nc-2" autocomplete="new-password" placeholder="La misma contraseña">' +
+      '<button type="button" class="cal-ok" id="nc-ok">Guardar contraseña</button><div class="cal-err" id="nc-msg"></div></div>';
+    document.body.appendChild(d);
+    $('nc-ok').onclick = function () {
+      guardarClave($('nc-1').value, $('nc-2').value, $('nc-msg'), $('nc-ok'), function () {
+        $('nc-msg').style.color = '#166534'; $('nc-msg').textContent = '¡Listo! Ya puedes entrar con tu contraseña nueva.';
+        history.replaceState(null, '', location.pathname + location.search);
+        setTimeout(function () { d.remove(); }, 2200);
+      });
+    };
+  }
+  function guardarClave(a, b, msg, btn, listo) {
+    msg.style.color = '';
+    if (a.length < 6) { msg.textContent = 'La contraseña debe tener mínimo 6 caracteres.'; return; }
+    if (a !== b) { msg.textContent = 'Las dos contraseñas no son iguales.'; return; }
+    btn.disabled = true; msg.textContent = 'Guardando…';
+    sb.auth.updateUser({ password: a }).then(function (r) {
+      btn.disabled = false;
+      if (r.error) { msg.textContent = /different from the old|same/i.test(r.error.message || '') ? 'Esa ya es tu contraseña. Escribe una distinta.' : errMsg(r.error); return; }
+      listo();
+    }, function () { btn.disabled = false; msg.textContent = 'No se pudo guardar. Revisa tu internet.'; });
+  }
+  if (sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') pedirClaveNueva(); });
+
+  // En la pantalla de entrar: "¿Olvidaste tu contraseña?"
+  function ponerOlvido() {
+    var au = $('auth').querySelector('.au');
+    if (!au || $('au-olv') || !$('au-sw') || $('au-sw').textContent.indexOf('No tengo') < 0) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'olv'; b.id = 'au-olv'; b.textContent = '¿Olvidaste tu contraseña?';
+    au.appendChild(b);
+    b.onclick = function () {
+      var correo = $('au-c').value.trim();
+      au.innerHTML = '<img src="logo.png" alt="Ya te llega" style="display:block;width:96px;height:96px;margin:0 auto 6px"><h1>Recuperar contraseña</h1>' +
+        '<p class="au-s">Escribe el correo de tu cuenta. Te mandamos un enlace para crear una contraseña nueva.</p>' +
+        '<label for="ol-c">Correo</label><input type="email" id="ol-c" autocomplete="email" placeholder="nombre@correo.com" value="' + esc(correo) + '">' +
+        '<button class="au-b" id="ol-go" type="button">Enviar enlace</button><div class="au-e" id="ol-e" role="alert"></div>' +
+        '<button class="au-l" id="ol-vol" type="button">Volver a entrar</button>';
+      $('ol-vol').onclick = function () { location.reload(); };
+      $('ol-go').onclick = function () {
+        var c = $('ol-c').value.trim(), e = $('ol-e');
+        if (!/^\S+@\S+\.\S+$/.test(c)) { e.textContent = 'Escribe un correo válido.'; return; }
+        $('ol-go').disabled = true; e.textContent = 'Enviando…';
+        sb.auth.resetPasswordForEmail(c, { redirectTo: location.origin + location.pathname }).then(function (r) {
+          $('ol-go').disabled = false;
+          if (r.error) { e.textContent = /rate|seconds/i.test(r.error.message || '') ? 'Ya te mandamos un correo hace poco. Espera un rato e inténtalo de nuevo.' : errMsg(r.error); return; }
+          e.style.color = '#166534';
+          e.textContent = 'Listo. Si ese correo tiene cuenta, te llega un enlace. Ábrelo en este celular (mira también en spam).';
+        }, function () { $('ol-go').disabled = false; e.textContent = 'No se pudo enviar. Revisa tu internet.'; });
+      };
+    };
+  }
+  new MutationObserver(ponerOlvido).observe($('auth'), { childList: true, subtree: true });
+
+  // Mi cuenta: secciones que se abren y cierran con un clic
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-sec]');
+    if (!b) return;
+    var s = $(b.dataset.sec), abrir = s.style.display === 'none';
+    s.style.display = abrir ? 'block' : 'none';
+    b.classList.toggle('ab', abrir); var f = b.querySelector('i'); if (f) f.textContent = abrir ? '▴' : '▾';
+    if (abrir && b.dataset.sec === 'actividad') pintarActividad();
+  });
+  // ---------- Foto y calificacion en Mi cuenta ----------
+  var miCal = 'Cliente de Ya te llega';
+  function pintarCabecera() {
+    fotoPerfil.cabecera({ caja: $('pf-cab'), tabla: 'clientes', fila: cli, userId: user.id, detalle: miCal });
+  }
+  function cargarMiCalificacion() {
+    sb.rpc('mi_calificacion_cliente').then(function (r) {
+      if (!r || r.error) return;
+      var x = r.data && r.data[0];
+      miCal = (x && x.total) ? '★ ' + String(x.promedio).replace('.', ',') + ' · ' + x.total + (x.total === 1 ? ' calificación' : ' calificaciones') + ' de conductores' : 'Todavía sin calificaciones';
+      pintarCabecera();
+    }, function () {});
+  }
+  // ---------- Pedidos del dia y del mes (cuenta tambien los que quito del historial) ----------
+  function pintarActividad() {
+    var c = $('actividad'), mes = new Date(); mes.setHours(0, 0, 0, 0);
+    var dia = mes.getTime(); mes.setDate(1);
+    c.textContent = 'Cargando…';
+    sb.from('pedidos').select('precio_cop,estado,creado_en').eq('cliente_id', cli.id).gte('creado_en', mes.toISOString()).order('creado_en', { ascending: false }).then(function (r) {
+      if (r.error) { c.textContent = 'No se pudo cargar. Revisa tu internet.'; return; }
+      var ent = (r.data || []).filter(function (p) { return p.estado === 'entregado'; });
+      var hoy = (r.data || []).filter(function (p) { return new Date(p.creado_en).getTime() >= dia; });
+      function caja(n, v) { return '<div><small>' + n + '</small><b>' + v + '</b></div>'; }
+      c.innerHTML = '<div class="pf-cifras">' + caja('Pedidos hoy', hoy.length) +
+        caja('Entregados hoy', hoy.filter(function (p) { return p.estado === 'entregado'; }).length) +
+        caja('Entregados este mes', ent.length) + caja('Gastado este mes', fmt(ent.reduce(function (a, p) { return a + p.precio_cop; }, 0))) + '</div>';
+    }, function () { c.textContent = 'No se pudo cargar. Revisa tu internet.'; });
+  }
+  // ---------- Datos ocultos en Mi cuenta ----------
+  function equis(n) { return new Array(Math.max(0, n) + 1).join('x'); }
+  function taparNombre(t) {   // "Carlos Pérez" -> "Carxxx Pxxxx"
+    return String(t || '').trim().split(/\s+/).map(function (p, k) {
+      var deja = k === 0 ? Math.min(3, p.length) : 1;
+      return p.slice(0, deja) + equis(p.length - deja);
+    }).join(' ');
+  }
+  function taparCelular(t) {  // "3151234567" -> "315 xxx xxxx"
+    var d = String(t || '').replace(/\D/g, '');
+    if (d.length < 4) return equis(d.length);
+    return d.slice(0, 3) + ' ' + equis(Math.min(3, d.length - 3)) + (d.length > 6 ? ' ' + equis(d.length - 6) : '');
+  }
+  function taparCorreo(t) { return tapar.correo(t); }   // solo se ven las iniciales
+  function taparDireccion(d, ciudad) {   // "Calle 5 # 38-10" -> "Calle xxxxxxx, Cali"
+    var p = String(d || '').trim().split(/\s+/), primero = p.shift() || '';
+    return primero + (p.length ? ' ' + equis(Math.min(8, p.join('').length)) : '') + (ciudad ? ', ' + ciudad : '');
+  }
+
+  // ---------- Mesa de ayuda: WhatsApp de Ya te llega y mensaje que llega al panel (Incidencias) ----------
+  var AYUDA_WA = '';            // celular de ayuda, 10 digitos (ej. 3001234567). Vacio = no se muestra el boton
+  var ultimoPedidoId = null;    // se une al mensaje si es "Problema con un pedido"
+  function ponerAyudaWa() {
+    var n = String(AYUDA_WA).replace(/\D/g, '');
+    if (n.length !== 10) return;
+    var msg = 'Hola, soy ' + ((cli && cli.nombre) || 'cliente') + ', cliente de Ya te llega. Necesito ayuda con: ';
+    $('ay-wa').href = 'https://wa.me/57' + n + '?text=' + encodeURIComponent(msg);
+    $('ay-wa').style.display = 'block';
+  }
+  $('ay-ok').onclick = function () {
+    var det = $('ay-det').value.trim(), msg = $('ay-msg'), tipo = $('ay-tipo').value;
+    msg.style.color = '';
+    if (det.length < 5) { msg.textContent = 'Cuéntanos un poco más de lo que pasó.'; return; }
+    $('ay-ok').disabled = true; msg.textContent = 'Enviando…';
+    sb.rpc('pedir_ayuda', { p_tipo: tipo, p_detalle: det, p_pedido: tipo === 'Problema con un pedido' ? ultimoPedidoId : null }).then(function (r) {
+      $('ay-ok').disabled = false;
+      var x = r && !r.error && r.data;
+      if (x === 'ok') { $('ay-det').value = ''; msg.style.color = '#166534'; msg.textContent = 'Recibimos tu mensaje. Te contactamos pronto a tu celular.'; return; }
+      msg.textContent = x === 'limite' ? 'Ya nos enviaste varios mensajes hoy. Te contactamos pronto.'
+                      : x === 'texto' ? 'Cuéntanos un poco más de lo que pasó.'
+                      : 'No se pudo enviar. Revisa tu internet e inténtalo de nuevo.';
+    }, function () { $('ay-ok').disabled = false; msg.textContent = 'No se pudo enviar. Revisa tu internet.'; });
+  };
+
+  // ---------- Gestión de contraseña ----------
+  // Cambiar: 1) contraseña actual + últimos 4 del celular + nueva dos veces,
+  //          2) código de 6 números que Supabase manda al correo (reauthenticate).
+  // Recuperar: enlace al correo, como en "¿Olvidaste tu contraseña?".
+  function clMsg(t, bien) { var m = $('cl-msg'); m.style.color = bien ? '#166534' : ''; m.textContent = t; }
+  function clPaso(n) { $('cl-p1').style.display = n === 1 ? 'block' : 'none'; $('cl-p2').style.display = n === 2 ? 'block' : 'none'; }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-cltab]'); if (!t) return;
+    document.querySelectorAll('[data-cltab]').forEach(function (b) { b.classList.toggle('on', b === t); });
+    $('cl-cambiar').style.display = t.dataset.cltab === 'cambiar' ? 'block' : 'none';
+    $('cl-recuperar').style.display = t.dataset.cltab === 'recuperar' ? 'block' : 'none';
+  });
+  function pedirCodigo(btn) {
+    btn.disabled = true;
+    return sb.auth.reauthenticate().then(function (r) {
+      btn.disabled = false;
+      if (r.error) { clMsg(/rate|seconds/i.test(r.error.message || '') ? 'Espera un momento antes de pedir otro código.' : 'No se pudo enviar el código. Inténtalo de nuevo.'); return false; }
+      return true;
+    }, function () { btn.disabled = false; clMsg('No se pudo enviar el código. Revisa tu internet.'); return false; });
+  }
+  $('cl-ok').onclick = function () {
+    var act = $('cl-act').value, cel = $('cl-cel').value.replace(/\D/g, ''), a = $('cl-1').value, b = $('cl-2').value;
+    var fin = String((cli && cli.celular) || '').replace(/\D/g, '').slice(-4);
+    if (!act) { clMsg('Escribe tu contraseña actual.'); return; }
+    if (cel.length !== 4) { clMsg('Escribe los últimos 4 dígitos de tu celular.'); return; }
+    if (a.length < 6) { clMsg('La contraseña nueva debe tener mínimo 6 caracteres.'); return; }
+    if (a !== b) { clMsg('Las dos contraseñas nuevas no son iguales.'); return; }
+    if (a === act) { clMsg('La contraseña nueva debe ser distinta de la actual.'); return; }
+    if (cel !== fin) { clMsg('Los últimos 4 dígitos no coinciden con el celular de tu cuenta.'); return; }
+    clMsg('Revisando…'); $('cl-ok').disabled = true;
+    // La contraseña actual se comprueba entrando de nuevo con ella
+    sb.auth.signInWithPassword({ email: user.email, password: act }).then(function (r) {
+      $('cl-ok').disabled = false;
+      if (r.error) { clMsg(/rate|many/i.test(r.error.message || '') ? 'Demasiados intentos. Espera unos minutos.' : 'La contraseña actual no es correcta.'); return; }
+      clMsg('Enviando el código a tu correo…');
+      pedirCodigo($('cl-ok')).then(function (ok) {
+        if (!ok) return;
+        $('cl-correo').textContent = taparCorreo(user.email); $('cl-cod').value = '';
+        clPaso(2); clMsg('');
+      });
+    }, function () { $('cl-ok').disabled = false; clMsg('No se pudo revisar. Revisa tu internet.'); });
+  };
+  $('cl-conf').onclick = function () {
+    var cod = $('cl-cod').value.replace(/\D/g, '');
+    if (cod.length !== 6) { clMsg('El código tiene 6 números.'); return; }
+    $('cl-conf').disabled = true; clMsg('Guardando…');
+    sb.auth.updateUser({ password: $('cl-1').value, nonce: cod }).then(function (r) {
+      $('cl-conf').disabled = false;
+      if (r.error) {
+        var m = r.error.message || '';
+        clMsg(/nonce|otp|expired|invalid/i.test(m) ? 'El código no es correcto o ya venció. Pide otro.' : /different|same/i.test(m) ? 'Esa ya es tu contraseña. Escribe una distinta.' : errMsg(r.error));
+        return;
+      }
+      ['cl-act', 'cl-cel', 'cl-1', 'cl-2', 'cl-cod'].forEach(function (i) { $(i).value = ''; });
+      clPaso(1); clMsg('¡Listo! Tu contraseña quedó cambiada.', true);
+    }, function () { $('cl-conf').disabled = false; clMsg('No se pudo guardar. Revisa tu internet.'); });
+  };
+  $('cl-reenv').onclick = function () {
+    clMsg('Enviando otro código…');
+    pedirCodigo($('cl-reenv')).then(function (ok) { if (ok) clMsg('Te enviamos otro código.', true); });
+  };
+  $('cl-atras').onclick = function () { clPaso(1); clMsg(''); };
+  $('cl-rec').onclick = function () {
+    var m = $('cl-rmsg'); m.style.color = ''; m.textContent = 'Enviando…'; $('cl-rec').disabled = true;
+    sb.auth.resetPasswordForEmail(user.email, { redirectTo: location.origin + location.pathname }).then(function (r) {
+      $('cl-rec').disabled = false;
+      if (r.error) { m.textContent = /rate|seconds/i.test(r.error.message || '') ? 'Ya te mandamos un correo hace poco. Espera un rato.' : errMsg(r.error); return; }
+      m.style.color = '#166534'; m.textContent = 'Listo. Abre el enlace que te llegó al correo (mira también en spam).';
+    }, function () { $('cl-rec').disabled = false; m.textContent = 'No se pudo enviar. Revisa tu internet.'; });
+  };
+
   entrar($('auth'), '<span style="color:#E8590C">Ya</span>Te<span style="color:#E8590C">Llega</span> · Pedir moto', function (u) {
+    if (vieneDeRecuperar) pedirClaveNueva();
     user = u;
     $('cargando').style.display = 'block';
     cargarCliente();
@@ -343,7 +654,7 @@
         $('reg').style.display = 'block';
         $('correo').value = user.email || '';
         $('aviso-correo').innerHTML =
-          'Entraste con <b>' + esc(user.email || '') + '</b>.<br>' +
+          'Entraste con <b>' + esc(taparCorreo(user.email)) + '</b>.<br>' +
           'Con este correo todavía no tienes cuenta de cliente.<br>' +
           'Si ya te habías registrado, fue con otro correo: sal y entra con ese, ' +
           'y vas directo a pedir sin volver a llenar nada.' +
@@ -1097,7 +1408,15 @@
     $('main').style.display = 'block';
     iniciarMapa();
     cargarTarifas();
-    $('datos').innerHTML = '<b>' + esc(cli.nombre) + '</b><br>' + esc(cli.celular) + '<br>' + esc(cli.correo) + '<br>' + esc(cli.direccion) + ', ' + esc(cli.barrio) + ', ' + esc(cli.ciudad);
+    ponerAyudaWa();
+    $('cl-correo2').textContent = taparCorreo(user.email);
+    pintarDatos();
+    editarDatos({ caja: $('datos-ed'), tabla: 'clientes', fila: cli, alGuardar: pintarDatos, campos: [
+      ['celular', 'Celular', function (v) { return /^3\d{9}$/.test(v); }, 'El celular tiene 10 números y empieza por 3.'],
+      ['direccion', 'Dirección de residencia', function (v) { return v.length >= 5; }, 'Escribe la dirección completa.'],
+      ['barrio', 'Barrio', function (v) { return v.length >= 3; }, 'Escribe el barrio.'],
+      ['ciudad', 'Ciudad', function (v) { return v.length >= 3; }, 'Escribe la ciudad.']] });
+    pintarCabecera(); cargarMiCalificacion();
     cargarPedidos();
     if (navigator.permissions && navigator.permissions.query && navigator.geolocation) {
       navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
@@ -1105,6 +1424,15 @@
       }, function () {});
     }
     setInterval(function () { if (!document.hidden) cargarPedidos(); }, 5000);
+  }
+
+  // Datos tapados, como en los bancos: solo una pista para que el dueño los reconozca
+  function pintarDatos() {
+    $('datos').innerHTML = '<div class="dato"><span>Nombre</span><b>' + esc(taparNombre(cli.nombre)) + '</b></div>' +
+      '<div class="dato"><span>Celular</span><b>' + esc(taparCelular(cli.celular)) + '</b></div>' +
+      '<div class="dato"><span>Correo</span><b>' + esc(taparCorreo(cli.correo)) + '</b></div>' +
+      '<div class="dato"><span>Dirección</span><b>' + esc(taparDireccion(cli.direccion, cli.ciudad)) + '</b></div>' +
+      '<small class="dato-n">Por tu seguridad, tus datos se muestran ocultos.</small>';
   }
 
   document.querySelectorAll('#chips .chip').forEach(function (b) {
@@ -1297,18 +1625,21 @@
       // El pedido ya salio: para el proximo hay que confirmar de nuevo
       anular(1); anular(2);
       ['f1', 'f2'].forEach(function (id) { $(id).querySelectorAll('input').forEach(function (x) { x.value = ''; }); });
+      // Se queda en esta misma pantalla: ahi aparece el pedido en curso
+      verForm = false;
       cargarPedidos();
-      setTimeout(function () { irA('pedidos'); }, 1200);
+      setTimeout(function () { ok.style.display = 'none'; }, 8000);
     });
   });
 
   function activo(p) { return ['nuevo', 'aceptado', 'en_camino', 'en_recogida', 'recogido', 'en_entrega'].indexOf(p.estado) >= 0; }
   function cargarPedidos() {
     if (!cli) return;
-    sb.from('pedidos').select('*').eq('cliente_id', cli.id).order('creado_en', { ascending: false }).limit(20).then(function (r) {
+    sb.from('pedidos').select('*').eq('cliente_id', cli.id).eq('oculto_cliente', false).order('creado_en', { ascending: false }).limit(20).then(function (r) {
       if (r.error) return;
       var ps = r.data || [];
-      var ids = ps.filter(activo).map(function (p) { return p.id; });
+      revisarEspera(ps);
+      var ids =ps.filter(activo).map(function (p) { return p.id; });
       var q = ids.length ? sb.from('codigos_entrega').select('*').in('pedido_id', ids) : Promise.resolve({ data: [] });
       // Calificaciones de los pedidos entregados (para saber cuales faltan)
       var ent = ps.filter(function (p) { return p.estado === 'entregado'; }).map(function (p) { return p.id; });
@@ -1321,6 +1652,17 @@
       });
     });
   }
+  // ---------- Si nadie toma el pedido, el servidor cierra la solicitud ----------
+  // Mientras se busca moto se le pide revisar cada 10 s; el reloj que manda es el del servidor
+  var ultRevision = 0;
+  function revisarEspera(ps) {
+    if (!ps.some(function (p) { return p.estado === 'nuevo'; }) || Date.now() - ultRevision < 10000) return;
+    ultRevision = Date.now();
+    sb.rpc('revisar_pedidos').then(function (r) { if (r && !r.error && r.data > 0) cargarPedidos(); }, function () {});
+  }
+  function sinConductor(p) { return !!p && p.estado === 'cancelado' && p.motivo_cierre === 'sin_conductor'; }
+  function etiqueta(p) { return sinConductor(p) ? 'Sin conductores' : (ETQ[p.estado] || p.estado); }
+
   // ---------- Seguir la moto EN VIVO: se mueve, deja su recorrido y avisa cuando llega ----------
   var mapS = null, S = nuevoSeg(null);
   function nuevoSeg(id) {
@@ -1455,7 +1797,7 @@
   }
 
   function vistaSeg() {
-    var v = $('p-pedidos').classList.contains('on') && $('seg').style.display === 'block';
+    var v = $('p-pedir').classList.contains('on') && $('curso').style.display === 'block' && $('seg').style.display === 'block';
     var a = document.querySelector('.app');
     if (a.classList.contains('siguiendo') === v) return;
     a.classList.toggle('siguiendo', v);
@@ -1523,7 +1865,7 @@
   // Cada 3 segundos se pregunta solo por el pedido que se esta siguiendo
   var pidiendoSeg = false;
   setInterval(function () {
-    if (!S.id || document.hidden || !$('p-pedidos').classList.contains('on')) return;
+    if (!S.id || document.hidden || !$('p-pedir').classList.contains('on')) return;
     textoSeg();
     if (pidiendoSeg) return;
     pidiendoSeg = true;
@@ -1549,44 +1891,162 @@
     });
     if (primeraMirada) { primeraMirada = false; return; }  // al abrir no suena
     if (cambio) sonarAviso();
+    // No se encontro moto: se lleva al cliente a Pedir para que vea el aviso
+    if (sinConductor(cambio)) { verForm = false; irA('pedir'); window.scrollTo(0, 0); }
   }
 
-  var yaMostrado = false;
+  // ---------- Pedido en curso en la pantalla Pedir ----------
+  // Se muestra el pedido activo mas reciente, o el recien entregado (hasta 3 horas)
+  // mientras el cliente no toque "Pedir otro mandado".
+  var focoId = null;            // pedido que se muestra en la pantalla Pedir
+  var histAbierto = false;      // el historial de Mis pedidos empieza cerrado
+  var verForm = false;          // el cliente quiere ver el formulario aunque tenga un pedido en curso
+  function leerCerrados() { try { return JSON.parse(localStorage.getItem('ytl-cerrados')) || []; } catch (e) { return []; } }
+  function cerrarFoco(id) {
+    var c = leerCerrados(); if (c.indexOf(id) < 0) c.push(id);
+    try { localStorage.setItem('ytl-cerrados', JSON.stringify(c.slice(-30))); } catch (e) {}
+  }
+  function elegirFoco(ps) {
+    var cerrados = leerCerrados();
+    // La solicitud que se cerro sin conductor se avisa primero, hasta que el cliente la cierre (o 3 horas)
+    var sc = ps.filter(function (p) { return sinConductor(p) && cerrados.indexOf(p.id) < 0 && Date.now() - new Date(p.actualizado_en || p.creado_en).getTime() < 3 * 3600000; })[0];
+    if (sc) return sc;
+    var act = ps.filter(activo)[0];
+    if (act) return act;
+    var ent = ps[0];
+    if (ent && ent.estado === 'entregado' && cerrados.indexOf(ent.id) < 0 && !califs[ent.id] &&
+        Date.now() - new Date(ent.actualizado_en || ent.creado_en).getTime() < 3 * 3600000) return ent;
+    return null;
+  }
+  function mostrarFoco(foco) {
+    var hay = !!foco, form = !hay || verForm;
+    $('curso').querySelector('h1').textContent = (hay && foco.estado === 'entregado') ? '¡Tu pedido fue entregado!' : sinConductor(foco) ? 'No encontramos conductores' : 'Tu pedido';
+    $('curso').style.display = form ? 'none' : 'block';
+    $('formu').style.display = form ? 'block' : 'none';
+    $('volver-b').style.display = (hay && verForm) ? 'block' : 'none';
+    $('otro-b').style.display = (hay && activo(foco)) ? 'block' : 'none';
+    vistaSeg();
+    if (map && form) setTimeout(function () { map.invalidateSize(); }, 80);
+  }
+  $('otro-b').addEventListener('click', function () { verForm = true; cargarPedidos(); window.scrollTo(0, 0); });
+  $('volver-b').addEventListener('click', function () { verForm = false; cargarPedidos(); window.scrollTo(0, 0); });
+
+  // Al entregar: el cliente puede calificar, pero a los 20 s vuelve solo al inicio.
+  // Si empieza a marcar estrellas, se espera a que termine. La foto se ve en Mis pedidos.
+  var ESPERA_CIERRE = 20;
+  var cierreDe = {};       // pedido -> momento en que vuelve solo al inicio
+  function volverAlInicio(id, conGracias) {
+    cerrarFoco(id); delete cierreDe[id];
+    verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0);
+    var ok = $('ok');
+    ok.textContent = conGracias ? '¡Gracias por calificar! Tu pedido y la foto de la entrega quedan en Mis pedidos.'
+                                : 'Tu pedido fue entregado. La foto de la entrega queda en Mis pedidos.';
+    ok.style.display = 'block';
+    setTimeout(function () { ok.style.display = 'none'; }, 8000);
+  }
+  setInterval(function () {
+    var id = focoId; if (!id || !cierreDe[id]) return;
+    var s = calSel[id];
+    if (s && (s.p || s.c)) { var c0 = $('cuenta-' + id); if (c0) c0.textContent = ''; return; }   // esta calificando: no se le cierra
+    var falta = Math.ceil((cierreDe[id] - Date.now()) / 1000);
+    if (falta <= 0) { volverAlInicio(id, false); return; }
+    var c = $('cuenta-' + id); if (c) c.textContent = 'Volviendo al inicio en ' + falta + ' s';
+  }, 1000);
+
   function pintar(ps, cods) {
     var l = $('lista');
     // Si esta escribiendo el comentario de la calificacion, no se repinta (perderia lo que escribe)
     if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cal-t')) return;
     avisarCambios(ps);
-    var conMoto = ps.filter(function (p) { return activo(p) && p.motero_id; })[0];
-    // Al abrir la app con un pedido en curso, se muestra de una el seguimiento
-    if (!yaMostrado) { yaMostrado = true; if (conMoto && $('p-pedir').classList.contains('on')) irA('pedidos'); }
+    ultimoPedidoId = ps.length ? ps[0].id : null;
+    var foco = elegirFoco(ps);
+    focoId = foco ? foco.id : null;
+    var conMoto = (foco && activo(foco) && foco.motero_id) ? foco : null;
     seguir(conMoto);
-    if (!ps.length) { l.innerHTML = '<div class="vacio">Todavía no tienes pedidos.</div>'; return; }
-    l.innerHTML = ps.map(function (p) {
-      var cl = p.estado === 'entregado' ? ' v' : p.estado === 'cancelado' ? ' r' : '';
-      var cod = (activo(p) && cods[p.id]) ? '<div class="cod">Tu código de entrega<b>' + esc(cods[p.id]) + '</b>Dáselo al conductor cuando te entregue.</div>' : '';
-      var can = p.estado === 'nuevo' ? '<br><button type="button" data-can="' + p.id + '">Cancelar pedido</button>' : '';
-      var ct = (activo(p) && p.motero_id) ? '<div id="ct-' + p.id + '">' + (contactos[p.id] ? contactoHtml(contactos[p.id]) : '') + '</div>' : '';
-      cod = ct + cod;
-      // La foto abierta se vuelve a pintar en cada actualizacion: solo se cierra si el cliente la cierra
-      var ab = fotosAbiertas[p.id];
-      var fot = (p.estado === 'entregado' && p.foto_entrega) ? '<br><button type="button" class="vfoto" data-foto="' + esc(p.foto_entrega) + '" data-id="' + p.id + '">' +
-        (ab ? 'Cerrar la foto' : 'Ver la foto de la entrega') + '</button><div class="fent" id="fent-' + p.id + '">' +
-        (ab ? '<img src="' + esc(ab) + '" alt="Foto de la entrega">' : '') + '</div>' : '';
-      return '<div class="ped"><span class="est' + cl + '">' + esc(ETQ[p.estado] || p.estado) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
-        '<br>Recoger: ' + esc(p.direccion_recogida) + (p.barrio_recogida ? ', ' + esc(p.barrio_recogida) : '') +
-        '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot + califHtml(p) + '</div>';
-    }).join('');
+    $('curso-tarj').innerHTML = foco ? tarjeta(foco, cods, true) : '';
+    mostrarFoco(foco);
+    if (foco && foco.estado === 'entregado' && !cierreDe[foco.id]) cierreDe[foco.id] = Date.now() + ESPERA_CIERRE * 1000;
+    // En Mis pedidos, el pedido en curso queda como un aviso corto (todo se ve en Pedir)
+    var resto = ps.filter(function (p) { return !foco || p.id !== foco.id; });
+    var aviso = foco ? '<div class="ped-mini"><b>' + esc(etiqueta(foco)) + '</b> · ' + esc(SNOM[foco.servicio] || foco.servicio) +
+      ' · ' + fmt(foco.precio_cop) + '<br><button type="button" data-irpedir="1">Ver mi pedido</button></div>' : '';
+    // El historial va cerrado: se despliega con un clic
+    if (!resto.length) { l.innerHTML = aviso || '<div class="vacio">Todavía no tienes pedidos.</div>'; }
+    else l.innerHTML = aviso +
+      '<button type="button" class="hist-b' + (histAbierto ? ' ab' : '') + '" data-hist="1"><span>Historial de pedidos (' + resto.length + ')</span><i>' + (histAbierto ? '▴' : '▾') + '</i></button>' +
+      '<div id="hist"' + (histAbierto ? '' : ' style="display:none"') + '>' + borrarTodoHtml(resto) +
+      resto.map(function (p) { return tarjeta(p, cods, false); }).join('') + '</div>';
     // Celular del conductor: solo mientras el pedido esta en curso (lo decide el servidor)
     ps.filter(function (p) { return activo(p) && p.motero_id && !contactos[p.id]; }).forEach(function (p) {
       sb.rpc('contacto_pedido', { p_id: p.id }).then(function (r) {
         var c = r && !r.error && r.data && r.data[0];
         if (!c || !c.celular) return;
         contactos[p.id] = c;
-        var el = document.getElementById('ct-' + p.id);
-        if (el) el.innerHTML = contactoHtml(c);
+        function poner() { var el = document.getElementById('ct-' + p.id); if (el) el.innerHTML = contactoHtml(c); }
+        poner();
+        // La foto del conductor, para que el cliente sepa quien le lleva el pedido
+        fotoPerfil.dePedido(p.id).then(function (u) { if (u) { c.foto = u; poner(); } });
       }, function () {});
     });
+  }
+  function tarjeta(p, cods, enCurso) {
+      var cl = p.estado === 'entregado' ? ' v' : p.estado === 'cancelado' ? ' r' : '';
+      var cod = (activo(p) && cods[p.id]) ? '<div class="cod">Tu código de entrega<b>' + esc(cods[p.id]) + '</b>Dáselo al conductor cuando te entregue.</div>' : '';
+      var can = p.estado === 'nuevo' ? '<br><small>Si en ' + ESPERA_MOTO + ' minutos ningún conductor lo toma, la solicitud se cierra sola y puedes pedir otra vez.</small>' +
+        '<br><button type="button" data-can="' + p.id + '">Cancelar pedido</button>' : '';
+      // Cerrada por falta de conductores: mensaje claro y boton para abrir otra solicitud
+      if (sinConductor(p) && enCurso) can = '<div class="sin-moto"><b>No encontramos conductores disponibles.</b>Pasaron ' + ESPERA_MOTO + ' minutos y cerramos esta solicitud. No tienes que pagar nada. Haz una nueva cuando quieras.</div>' +
+        '<button type="button" class="otro-b" data-cerrar="' + p.id + '" data-nuevo="1">Pedir otra vez</button>';
+      var ct = (activo(p) && p.motero_id) ? '<div id="ct-' + p.id + '">' + (contactos[p.id] ? contactoHtml(contactos[p.id]) : '') + '</div>' : '';
+      cod = ct + cod;
+      // La foto abierta se vuelve a pintar en cada actualizacion: solo se cierra si el cliente la cierra
+      var ab = fotosAbiertas[p.id];
+      // La foto de la entrega se ve en Mis pedidos, no en el pedido en curso
+      var fot = (!enCurso && p.estado === 'entregado' && p.foto_entrega) ? '<br><button type="button" class="vfoto" data-foto="' + esc(p.foto_entrega) + '" data-id="' + p.id + '">' +
+        (ab ? 'Cerrar la foto' : 'Ver la foto de la entrega') + '</button><div class="fent" id="fent-' + p.id + '">' +
+        (ab ? '<img src="' + esc(ab) + '" alt="Foto de la entrega">' : '') + '</div>' : '';
+      return '<div class="ped"><span class="est' + cl + '">' + esc(etiqueta(p)) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
+        '<br>Recoger: ' + esc(p.direccion_recogida) + (p.barrio_recogida ? ', ' + esc(p.barrio_recogida) : '') +
+        '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot +
+        (enCurso ? califHtml(p) + cerrarHtml(p) : califHtml(p) + borrarHtml(p)) + '</div>';
+  }
+
+  // ---------- Eliminar historial: el pedido no se borra de verdad, se le oculta al cliente ----------
+  var confirmando = null;       // id del pedido, o 'todo', que esta pidiendo confirmacion
+  function terminado(p) { return p.estado === 'entregado' || p.estado === 'cancelado'; }
+  function preguntaHtml(que, txt) {
+    return '<div class="borrar-q"><b>' + txt + '</b><small>Ya no lo verás en Mis pedidos. No se puede deshacer.</small>' +
+      '<div class="borrar-acc"><button type="button" class="borrar-si" data-borrarsi="' + que + '">Sí, eliminar</button>' +
+      '<button type="button" class="borrar-no" data-borrarno="1">Conservar</button></div><div class="cal-err" id="borrerr-' + que + '"></div></div>';
+  }
+  function borrarHtml(p) {
+    if (!terminado(p)) return '';
+    if (confirmando === p.id) return preguntaHtml(p.id, '¿Eliminar este pedido de tu historial?');
+    return '<button type="button" class="borrar-b" data-borrar="' + p.id + '">🗑 Eliminar del historial</button>';
+  }
+  function borrarTodoHtml(ps) {
+    if (!ps.some(terminado)) return '';
+    if (confirmando === 'todo') return preguntaHtml('todo', '¿Eliminar todo tu historial de pedidos?');
+    return '<button type="button" class="borrar-b todo" data-borrar="todo">🗑 Eliminar todo el historial</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-borrar],[data-borrarsi],[data-borrarno]');
+    if (!t) return;
+    if (t.dataset.borrarno) { confirmando = null; cargarPedidos(); return; }
+    if (t.dataset.borrar) { confirmando = t.dataset.borrar; cargarPedidos(); return; }
+    var que = t.dataset.borrarsi;
+    t.disabled = true; t.textContent = 'Eliminando…';
+    sb.rpc('ocultar_historial', { p_id: que === 'todo' ? null : que }).then(function (r) {
+      if (r && !r.error) { confirmando = null; cargarPedidos(); return; }
+      t.disabled = false; t.textContent = 'Sí, eliminar';
+      var er = document.getElementById('borrerr-' + que); if (er) er.textContent = 'No se pudo eliminar. Revisa tu internet.';
+    }, function () { t.disabled = false; t.textContent = 'Sí, eliminar'; });
+  });
+  // En el pedido en curso ya entregado: boton para salir al inicio (califique o no)
+  function cerrarHtml(p) {
+    if (p.estado !== 'entregado' || califs[p.id]) return '';
+    return '<button type="button" class="otro-b" data-cerrar="' + p.id + '">Salir al inicio</button>' +
+      '<div class="cuenta-v" id="cuenta-' + p.id + '"></div>';
   }
   var contactos = {};
   var fotosAbiertas = {};   // pedido -> enlace de la foto que el cliente dejo abierta
@@ -1606,8 +2066,7 @@
     if (p.estado !== 'entregado' || !p.motero_id) return '';
     var c = califs[p.id];
     if (c) return '<div class="calif"><b>Gracias por calificar</b><div class="cal-f"><span>Pedido</span>' + estrellas(p.id, 'p', c.estrellas_pedido, true) + '</div>' +
-      '<div class="cal-f"><span>Conductor</span>' + estrellas(p.id, 'c', c.estrellas_conductor, true) + '</div>' +
-      '<button type="button" class="cal-otro" data-otro="1">Pedir otro mandado</button></div>';
+      '<div class="cal-f"><span>Conductor</span>' + estrellas(p.id, 'c', c.estrellas_conductor, true) + '</div></div>';
     // Solo se pide calificar los de los ultimos 7 dias
     if (Date.now() - new Date(p.actualizado_en || p.creado_en).getTime() > 7 * 86400000) return '';
     var s = calSel[p.id] || { p: 0, c: 0, t: '' };
@@ -1627,7 +2086,22 @@
       if (caja) { var tmp = document.createElement('div'); tmp.innerHTML = califHtml(ped); caja.replaceWith(tmp.firstChild); }
       return;
     }
-    if (e.target.closest && e.target.closest('[data-otro]')) { irA('pedir'); window.scrollTo(0, 0); return; }
+    var otro = e.target.closest && (e.target.closest('[data-otro]') || e.target.closest('[data-cerrar]'));
+    if (otro) {
+      if (otro.dataset.nuevo) { cerrarFoco(otro.dataset.cerrar); verForm = true; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return; }
+      if (otro.dataset.cerrar) { volverAlInicio(otro.dataset.cerrar, false); return; }
+      var fid = otro.closest('#curso') ? focoId : null;
+      if (fid) cerrarFoco(fid);
+      verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return;
+    }
+    var hb = e.target.closest && e.target.closest('[data-hist]');
+    if (hb) {
+      histAbierto = !histAbierto;
+      $('hist').style.display = histAbierto ? 'block' : 'none';
+      hb.classList.toggle('ab', histAbierto); hb.querySelector('i').textContent = histAbierto ? '▴' : '▾';
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-irpedir]')) { verForm = false; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return; }
     var ok = e.target.closest && e.target.closest('[data-calok]');
     if (ok) {
       var id = ok.dataset.calok, s2 = calSel[id];
@@ -1635,7 +2109,11 @@
       ok.disabled = true; ok.textContent = 'Enviando…';
       sb.rpc('calificar_pedido', { p_id: id, p_pedido: s2.p, p_conductor: s2.c, p_comentario: s2.t || null }).then(function (r) {
         var x = r && r.data, er = document.getElementById('calerr-' + id);
-        if (x === 'ok' || x === 'ya') { califs[id] = { pedido_id: id, estrellas_pedido: s2.p, estrellas_conductor: s2.c }; delete calSel[id]; cargarPedidos(); return; }
+        if (x === 'ok' || x === 'ya') {
+          califs[id] = { pedido_id: id, estrellas_pedido: s2.p, estrellas_conductor: s2.c }; delete calSel[id];
+          if (id === focoId) { volverAlInicio(id, true); return; }   // califico en Pedir: vuelve al inicio
+          cargarPedidos(); return;
+        }
         ok.disabled = false; ok.textContent = 'Enviar calificación';
         if (er) er.textContent = r && r.error ? 'No se pudo enviar. Revisa tu internet.' : 'No se pudo calificar este pedido.';
       });
@@ -1649,7 +2127,8 @@
     var n = String(c.celular || '').replace(/\D/g, '');
     if (n.length === 10) n = '57' + n;
     var msg = encodeURIComponent('Hola, soy tu cliente de Ya te llega.');
-    return '<div class="contacto"><span class="av">' + esc((c.nombre || '?').charAt(0).toUpperCase()) + '</span>' +
+    return '<div class="contacto">' + (c.foto ? '<span class="av foto-c"><img src="' + esc(c.foto) + '" alt="Foto de tu conductor"></span>'
+                                             : '<span class="av">' + esc((c.nombre || '?').charAt(0).toUpperCase()) + '</span>') +
       '<div class="ct-n"><b>' + esc(c.nombre || 'Tu conductor') + '</b><small>Tu conductor</small></div>' +
       '<a class="ct-b" href="tel:+' + n + '" aria-label="Llamar" title="Llamar">' + ICO_TEL + '</a>' +
       '<a class="ct-b wa" href="https://wa.me/' + n + '?text=' + msg + '" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">' + ICO_WA + '</a></div>';
@@ -1686,7 +2165,7 @@
     document.querySelectorAll('.pag').forEach(function (p) { p.classList.remove('on'); });
     $('p-' + t).classList.add('on');
     vistaSeg();
-    if (t === 'pedidos') cargarPedidos();
+    if (t === 'pedidos') { histAbierto = false; cargarPedidos(); }
   }
   document.querySelectorAll('nav button').forEach(function (b) {
     b.addEventListener('click', function () { irA(b.dataset.t); });
