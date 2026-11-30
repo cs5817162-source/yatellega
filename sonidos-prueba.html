@@ -13,7 +13,7 @@
   h1 { font-size:22px; margin:6px 0 4px; }
   p.s { color:var(--m); margin:0 0 14px; font-size:14px; line-height:1.45; }
   .op { border:1px solid #E5E7EB; border-radius:14px; padding:12px; margin-bottom:12px; }
-  .op.actual { background:#F9FAFB; }
+  .op.fav { border:2px solid var(--n); background:var(--c); }
   .op h2 { font-size:17px; margin:0 0 2px; }
   .op small { display:block; color:var(--m); margin-bottom:8px; }
   .op .b { display:flex; gap:8px; }
@@ -29,32 +29,20 @@
   <p class="s">Toca cada botón y escucha. <b>Pedido nuevo</b> es lo que oye el conductor cuando le entra un mandado. <b>Aviso</b> es lo que oye el cliente cuando algo pasa con su pedido.</p>
   <div class="nota">Sube el volumen del celular y quita el modo silencio antes de probar.</div>
 
-  <div class="op actual"><h2>0. El de ahora</h2><small>Para comparar. Suave y bajito.</small>
-    <div class="b"><button data-s="0" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="0" data-t="aviso">▶ Aviso</button></div></div>
-
-  <div class="op"><h2>1. Timbre fuerte</h2><small>Las mismas notas de ahora, pero con más cuerpo y mucho más volumen.</small>
-    <div class="b"><button data-s="1" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="1" data-t="aviso">▶ Aviso</button></div></div>
-
-  <div class="op"><h2>2. Pito de domicilio</h2><small>Dos tonos que se alternan rápido, como un pito. El que más se oye en la calle.</small>
-    <div class="b"><button data-s="2" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="2" data-t="aviso">▶ Aviso</button></div></div>
-
-  <div class="op"><h2>3. Campana</h2><small>Ding-dong de campana, fuerte pero agradable.</small>
-    <div class="b"><button data-s="3" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="3" data-t="aviso">▶ Aviso</button></div></div>
-
-  <div class="op"><h2>4. Despertador</h2><small>Bip-bip-bip-bip seguido, como alarma de reloj. Imposible no oírlo.</small>
-    <div class="b"><button data-s="4" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="4" data-t="aviso">▶ Aviso</button></div></div>
-
-  <div class="op"><h2>5. Marimba</h2><small>Notas alegres de marimba que suben. Suena a música, no a alarma.</small>
+  <div class="op fav"><h2>5. Marimba ⭐</h2><small>La que te gustó: notas alegres de marimba que suben.</small>
     <div class="b"><button data-s="5" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="5" data-t="aviso">▶ Aviso</button></div></div>
 
-  <div class="op"><h2>6. Pito de moto</h2><small>Dos pitazos graves, como el pito de una moto.</small>
-    <div class="b"><button data-s="6" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="6" data-t="aviso">▶ Aviso</button></div></div>
+  <div class="op"><h2>9. Marimba doble</h2><small>La misma marimba, más fuerte y repetida dos veces para que no se pase.</small>
+    <div class="b"><button data-s="9" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="9" data-t="aviso">▶ Aviso</button></div></div>
 
-  <div class="op"><h2>7. Burbuja</h2><small>Un «pop» que sube, moderno y limpio, como las apps de mensajes.</small>
-    <div class="b"><button data-s="7" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="7" data-t="aviso">▶ Aviso</button></div></div>
+  <div class="op"><h2>10. Xilófono</h2><small>Más brillante y rápido que la marimba, como un juguete de madera.</small>
+    <div class="b"><button data-s="10" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="10" data-t="aviso">▶ Aviso</button></div></div>
 
-  <div class="op"><h2>8. Sirena corta</h2><small>Un tono que sube y baja rápido, como una sirena pequeña.</small>
-    <div class="b"><button data-s="8" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="8" data-t="aviso">▶ Aviso</button></div></div>
+  <div class="op"><h2>11. Kalimba</h2><small>Notas punteadas y dulces, como un pianito de dedos africano.</small>
+    <div class="b"><button data-s="11" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="11" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>12. Tambor caribeño</h2><small>Sonido de tambor metálico del Caribe, alegre y con sabor.</small>
+    <div class="b"><button data-s="12" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="12" data-t="aviso">▶ Aviso</button></div></div>
 </div>
 <script>
 (function () {
@@ -70,40 +58,15 @@
     }
     if (ctx.state === 'suspended') ctx.resume();
   }
-  function nota(hz, desde, dura, vol, tipo, destino) {
+  function nota(hz, desde, dura, vol, tipo) {
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = tipo || 'sine';
     o.frequency.setValueAtTime(hz, desde);
     g.gain.setValueAtTime(0.0001, desde);
-    g.gain.exponentialRampToValueAtTime(vol, desde + 0.01);
+    g.gain.exponentialRampToValueAtTime(vol, desde + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, desde + dura);
-    o.connect(g); g.connect(destino || salida);
-    o.start(desde); o.stop(desde + dura + 0.03);
-  }
-  // Nota con cuerpo: tono base + triangulo una octava arriba
-  function notaGorda(hz, desde, dura, vol) {
-    nota(hz, desde, dura, vol, 'triangle');
-    nota(hz * 2, desde, dura * 0.8, vol * 0.35, 'sine');
-    nota(hz, desde, dura, vol * 0.5, 'square');
-  }
-  // Campana: varias frecuencias que se apagan despacio
-  function campana(hz, desde, vol) {
-    [[1, 1, 1.6], [2.0, 0.5, 1.1], [3.0, 0.25, 0.7], [4.2, 0.15, 0.5]].forEach(function (x) {
-      nota(hz * x[0], desde, x[2], vol * x[1], 'sine');
-    });
-  }
-  // Tono que cambia de altura mientras suena (burbuja, sirena)
-  function barrido(puntos, desde, vol, tipo) {
-    var o = ctx.createOscillator(), g = ctx.createGain(), fin = desde + puntos[puntos.length - 1][0];
-    o.type = tipo || 'sine';
-    o.frequency.setValueAtTime(puntos[0][1], desde);
-    puntos.slice(1).forEach(function (p) { o.frequency.exponentialRampToValueAtTime(p[1], desde + p[0]); });
-    g.gain.setValueAtTime(0.0001, desde);
-    g.gain.exponentialRampToValueAtTime(vol, desde + 0.015);
-    g.gain.setValueAtTime(vol, fin - 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, fin);
     o.connect(g); g.connect(salida);
-    o.start(desde); o.stop(fin + 0.03);
+    o.start(desde); o.stop(desde + dura + 0.03);
   }
   // Marimba: golpe corto con armonico de madera
   function marimba(hz, desde, vol) {
@@ -111,42 +74,45 @@
     nota(hz * 4, desde, 0.08, vol * 0.4, 'sine');
     nota(hz * 2, desde, 0.2, vol * 0.25, 'triangle');
   }
+  // Xilofono: mas agudo, mas corto y brillante
+  function xilofono(hz, desde, vol) {
+    nota(hz, desde, 0.28, vol, 'sine');
+    nota(hz * 3, desde, 0.12, vol * 0.45, 'sine');
+    nota(hz * 6.2, desde, 0.05, vol * 0.25, 'sine');
+  }
+  // Kalimba: punteo con un pequeno "clic" y cola larga
+  function kalimba(hz, desde, vol) {
+    nota(hz, desde, 0.9, vol, 'sine');
+    nota(hz * 5.4, desde, 0.04, vol * 0.35, 'sine');
+    nota(hz * 2, desde, 0.35, vol * 0.2, 'sine');
+  }
+  // Tambor caribeno (steel pan): fundamental + armonicos metalicos
+  function tambor(hz, desde, vol) {
+    nota(hz, desde, 0.7, vol, 'sine');
+    nota(hz * 2, desde, 0.5, vol * 0.5, 'sine');
+    nota(hz * 3.02, desde, 0.3, vol * 0.3, 'sine');
+    nota(hz * 4.1, desde, 0.15, vol * 0.2, 'triangle');
+  }
   var S = {
-    0: { // el de ahora (ytl.js)
-      alerta: function (t) { nota(784, t, 0.15, 0.26, 'sine', ctx.destination); nota(1047, t + 0.16, 0.15, 0.26, 'sine', ctx.destination); nota(1319, t + 0.32, 0.30, 0.26, 'sine', ctx.destination); },
-      aviso: function (t) { nota(659, t, 0.14, 0.18, 'sine', ctx.destination); nota(988, t + 0.15, 0.26, 0.18, 'sine', ctx.destination); }
-    },
-    1: {
-      alerta: function (t) { for (var k = 0; k < 2; k++) { var d = t + k * 0.75; notaGorda(784, d, 0.16, 0.9); notaGorda(1047, d + 0.17, 0.16, 0.9); notaGorda(1319, d + 0.34, 0.32, 0.9); } },
-      aviso: function (t) { notaGorda(659, t, 0.16, 0.8); notaGorda(988, t + 0.17, 0.30, 0.8); }
-    },
-    2: {
-      alerta: function (t) { for (var k = 0; k < 6; k++) nota(k % 2 ? 1175 : 880, t + k * 0.14, 0.13, 0.75, 'square'); },
-      aviso: function (t) { nota(880, t, 0.12, 0.7, 'square'); nota(1175, t + 0.15, 0.18, 0.7, 'square'); }
-    },
-    3: {
-      alerta: function (t) { campana(988, t, 0.9); campana(784, t + 0.45, 0.9); campana(988, t + 1.0, 0.9); campana(784, t + 1.45, 0.9); },
-      aviso: function (t) { campana(988, t, 0.85); campana(784, t + 0.45, 0.85); }
-    },
-    4: {
-      alerta: function (t) { for (var r = 0; r < 3; r++) for (var k = 0; k < 4; k++) nota(1000, t + r * 0.6 + k * 0.09, 0.06, 0.8, 'square'); },
-      aviso: function (t) { for (var k = 0; k < 2; k++) nota(1000, t + k * 0.1, 0.07, 0.75, 'square'); }
-    },
     5: {
       alerta: function (t) { [523, 659, 784, 1047, 784, 1047].forEach(function (hz, k) { marimba(hz, t + k * 0.13, 0.95); }); },
       aviso: function (t) { marimba(784, t, 0.95); marimba(1047, t + 0.14, 0.95); }
     },
-    6: {
-      alerta: function (t) { for (var k = 0; k < 2; k++) { nota(415, t + k * 0.45, 0.32, 0.6, 'sawtooth'); nota(523, t + k * 0.45, 0.32, 0.5, 'sawtooth'); } },
-      aviso: function (t) { nota(415, t, 0.22, 0.6, 'sawtooth'); nota(523, t, 0.22, 0.5, 'sawtooth'); }
+    9: {
+      alerta: function (t) { for (var r = 0; r < 2; r++) [523, 659, 784, 1047].forEach(function (hz, k) { marimba(hz, t + r * 0.75 + k * 0.12, 1); marimba(hz * 2, t + r * 0.75 + k * 0.12, 0.35); }); },
+      aviso: function (t) { for (var r = 0; r < 2; r++) { marimba(784, t + r * 0.32, 1); marimba(1047, t + r * 0.32 + 0.13, 1); } }
     },
-    7: {
-      alerta: function (t) { for (var k = 0; k < 3; k++) barrido([[0, 400], [0.12, 1400]], t + k * 0.28, 0.95, 'sine'); },
-      aviso: function (t) { barrido([[0, 500], [0.12, 1500]], t, 0.95, 'sine'); }
+    10: {
+      alerta: function (t) { [1047, 1319, 1568, 2093, 1568, 2093, 2637].forEach(function (hz, k) { xilofono(hz, t + k * 0.09, 0.9); }); },
+      aviso: function (t) { xilofono(1568, t, 0.9); xilofono(2093, t + 0.1, 0.9); }
     },
-    8: {
-      alerta: function (t) { barrido([[0, 700], [0.35, 1400], [0.7, 700], [1.05, 1400], [1.4, 700]], t, 0.6, 'triangle'); },
-      aviso: function (t) { barrido([[0, 700], [0.3, 1300], [0.55, 800]], t, 0.6, 'triangle'); }
+    11: {
+      alerta: function (t) { [587, 740, 880, 1175, 880, 1175, 1480].forEach(function (hz, k) { kalimba(hz, t + k * 0.14, 0.9); }); },
+      aviso: function (t) { kalimba(880, t, 0.9); kalimba(1175, t + 0.15, 0.9); }
+    },
+    12: {
+      alerta: function (t) { [[523, 0], [659, 0.15], [784, 0.3], [659, 0.45], [784, 0.6], [1047, 0.75]].forEach(function (x) { tambor(x[0], t + x[1], 0.85); }); },
+      aviso: function (t) { tambor(659, t, 0.85); tambor(988, t + 0.16, 0.85); }
     }
   };
   document.addEventListener('click', function (e) {
