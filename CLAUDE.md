@@ -131,8 +131,9 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
 
 ### Menú del conductor
 
-- `conductor-menu.js` y `conductor-menu.css`: menú oscuro (ganancias,
-  recorridos, configuración, guías, seguridad, ayuda). Se cierra solo cuando
+- `conductor-menu.js` y `conductor-menu.css`: menú (oscuro en producción; la
+  copia de prueba usa `conductor-menu-claro.css`, pendiente de OK) con ganancias,
+  recorridos, configuración, guías, seguridad y ayuda. Se cierra solo cuando
   entra un pedido.
 - `textos-conductor.js`: políticas de uso (borrador, falta revisión legal),
   guías y consejos.
