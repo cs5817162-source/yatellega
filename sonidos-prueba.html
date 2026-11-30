@@ -40,6 +40,21 @@
 
   <div class="op"><h2>3. Campana</h2><small>Ding-dong de campana, fuerte pero agradable.</small>
     <div class="b"><button data-s="3" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="3" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>4. Despertador</h2><small>Bip-bip-bip-bip seguido, como alarma de reloj. Imposible no oírlo.</small>
+    <div class="b"><button data-s="4" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="4" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>5. Marimba</h2><small>Notas alegres de marimba que suben. Suena a música, no a alarma.</small>
+    <div class="b"><button data-s="5" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="5" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>6. Pito de moto</h2><small>Dos pitazos graves, como el pito de una moto.</small>
+    <div class="b"><button data-s="6" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="6" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>7. Burbuja</h2><small>Un «pop» que sube, moderno y limpio, como las apps de mensajes.</small>
+    <div class="b"><button data-s="7" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="7" data-t="aviso">▶ Aviso</button></div></div>
+
+  <div class="op"><h2>8. Sirena corta</h2><small>Un tono que sube y baja rápido, como una sirena pequeña.</small>
+    <div class="b"><button data-s="8" data-t="alerta">▶ Pedido nuevo</button><button class="av" data-s="8" data-t="aviso">▶ Aviso</button></div></div>
 </div>
 <script>
 (function () {
@@ -77,6 +92,25 @@
       nota(hz * x[0], desde, x[2], vol * x[1], 'sine');
     });
   }
+  // Tono que cambia de altura mientras suena (burbuja, sirena)
+  function barrido(puntos, desde, vol, tipo) {
+    var o = ctx.createOscillator(), g = ctx.createGain(), fin = desde + puntos[puntos.length - 1][0];
+    o.type = tipo || 'sine';
+    o.frequency.setValueAtTime(puntos[0][1], desde);
+    puntos.slice(1).forEach(function (p) { o.frequency.exponentialRampToValueAtTime(p[1], desde + p[0]); });
+    g.gain.setValueAtTime(0.0001, desde);
+    g.gain.exponentialRampToValueAtTime(vol, desde + 0.015);
+    g.gain.setValueAtTime(vol, fin - 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, fin);
+    o.connect(g); g.connect(salida);
+    o.start(desde); o.stop(fin + 0.03);
+  }
+  // Marimba: golpe corto con armonico de madera
+  function marimba(hz, desde, vol) {
+    nota(hz, desde, 0.45, vol, 'sine');
+    nota(hz * 4, desde, 0.08, vol * 0.4, 'sine');
+    nota(hz * 2, desde, 0.2, vol * 0.25, 'triangle');
+  }
   var S = {
     0: { // el de ahora (ytl.js)
       alerta: function (t) { nota(784, t, 0.15, 0.26, 'sine', ctx.destination); nota(1047, t + 0.16, 0.15, 0.26, 'sine', ctx.destination); nota(1319, t + 0.32, 0.30, 0.26, 'sine', ctx.destination); },
@@ -93,6 +127,26 @@
     3: {
       alerta: function (t) { campana(988, t, 0.9); campana(784, t + 0.45, 0.9); campana(988, t + 1.0, 0.9); campana(784, t + 1.45, 0.9); },
       aviso: function (t) { campana(988, t, 0.85); campana(784, t + 0.45, 0.85); }
+    },
+    4: {
+      alerta: function (t) { for (var r = 0; r < 3; r++) for (var k = 0; k < 4; k++) nota(1000, t + r * 0.6 + k * 0.09, 0.06, 0.8, 'square'); },
+      aviso: function (t) { for (var k = 0; k < 2; k++) nota(1000, t + k * 0.1, 0.07, 0.75, 'square'); }
+    },
+    5: {
+      alerta: function (t) { [523, 659, 784, 1047, 784, 1047].forEach(function (hz, k) { marimba(hz, t + k * 0.13, 0.95); }); },
+      aviso: function (t) { marimba(784, t, 0.95); marimba(1047, t + 0.14, 0.95); }
+    },
+    6: {
+      alerta: function (t) { for (var k = 0; k < 2; k++) { nota(415, t + k * 0.45, 0.32, 0.6, 'sawtooth'); nota(523, t + k * 0.45, 0.32, 0.5, 'sawtooth'); } },
+      aviso: function (t) { nota(415, t, 0.22, 0.6, 'sawtooth'); nota(523, t, 0.22, 0.5, 'sawtooth'); }
+    },
+    7: {
+      alerta: function (t) { for (var k = 0; k < 3; k++) barrido([[0, 400], [0.12, 1400]], t + k * 0.28, 0.95, 'sine'); },
+      aviso: function (t) { barrido([[0, 500], [0.12, 1500]], t, 0.95, 'sine'); }
+    },
+    8: {
+      alerta: function (t) { barrido([[0, 700], [0.35, 1400], [0.7, 700], [1.05, 1400], [1.4, 700]], t, 0.6, 'triangle'); },
+      aviso: function (t) { barrido([[0, 700], [0.3, 1300], [0.55, 800]], t, 0.6, 'triangle'); }
     }
   };
   document.addEventListener('click', function (e) {
