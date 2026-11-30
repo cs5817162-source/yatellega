@@ -119,6 +119,7 @@
   .contacto .ct-b { flex:none; width:40px; height:40px; border-radius:50%; background:#F1EFE8; display:flex; align-items:center; justify-content:center; }
   .contacto .ct-b svg { width:20px; height:20px; fill:none; stroke:var(--g); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .contacto .ct-b.wa svg { stroke:#25D366; width:22px; height:22px; }
+  .sin-moto { background:#FEF3C7; color:#78350F; border-radius:12px; padding:12px; margin-top:10px; line-height:1.5; } .sin-moto b { display:block; }
   .pago { margin-top:14px; }
   .pago p { margin:0 0 2px; font-size:14px; font-weight:600; }
   .cas { display:inline-flex; align-items:center; gap:8px; padding:8px 22px 8px 0; font-size:15px; cursor:pointer; }
@@ -176,6 +177,7 @@
   .ped-mini { background:var(--c); border:1px solid var(--n); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
   .ped-mini button { margin-top:6px; border:0; background:var(--n); color:#fff; border-radius:10px; padding:7px 12px; font-weight:700; font-family:inherit; cursor:pointer; }
   .ped button { margin-top:8px; border:1.5px solid #B91C1C; color:#B91C1C; background:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .ped button.pf-b { margin-top:12px; border:0; background:var(--n); color:#fff; padding:13px; font-size:16px; font-weight:700; }
   .vacio { color:var(--m); font-size:14px; padding:20px 0; text-align:center; }
   nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:460px; background:#fff; border-top:1px solid #E5E7EB; display:flex; justify-content:space-around; padding:6px 0 10px; }
   nav button { border:0; background:transparent; color:var(--m); font-size:12px; padding:6px 18px; border-radius:12px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; }
@@ -317,9 +319,12 @@
 
       <div class="pag" id="p-cuenta">
         <h1>Mi cuenta</h1>
+        <div id="pf-cab"></div>
         <!-- Cada seccion va cerrada y se abre con un clic -->
-        <button type="button" class="hist-b" data-sec="datos"><span>👤 Mis datos</span><i>▾</i></button>
-        <div class="ped sec" id="datos" style="display:none"></div>
+        <button type="button" class="hist-b" data-sec="actividad"><span>📊 Mis pedidos del día y del mes</span><i>▾</i></button>
+        <div class="ped sec" id="actividad" style="display:none"></div>
+        <button type="button" class="hist-b" data-sec="datos-f"><span>👤 Mis datos</span><i>▾</i></button>
+        <div class="ped sec" id="datos-f" style="display:none"><div id="datos"></div><button type="button" class="olv" data-sec="datos-ed">✏️ Editar mis datos</button><div id="datos-ed" style="display:none"></div></div>
         <button type="button" class="hist-b" data-sec="clave-f"><span>🔒 Gestión de contraseña</span><i>▾</i></button>
         <div class="ped sec" id="clave-f" style="display:none">
           <div class="cl-tabs"><button type="button" class="on" data-cltab="cambiar">Cambiar contraseña</button><button type="button" data-cltab="recuperar">Recuperar (la olvidé)</button></div>
@@ -374,6 +379,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="ytl.js"></script>
 <script src="sonido.js"></script>
+<script src="perfil.js"></script>
 <script>
 (function () {
   // ---------------------------------------------------------------
@@ -391,6 +397,7 @@
   var MAX_KM = 40;             // tope de seguridad: mas de esto si se cotiza aparte
   var FACTOR_RUTA = 1.3;       // las motos no van en linea recta
   var SIN_MAPA = 8000;         // precio cuando una direccion no esta en el mapa (lo pone el servidor)
+  var ESPERA_MOTO = 5;         // minutos buscando moto antes de cerrar la solicitud (tabla tarifas)
 
   function cargarTarifas() {
     sb.from('tarifas').select('*').eq('id', 1).maybeSingle().then(function (r) {
@@ -401,6 +408,7 @@
       if (t.max_km) MAX_KM = t.max_km;
       if (t.km_extra_cop) KM_EXTRA = t.km_extra_cop;
       if (t.sin_mapa_cop) SIN_MAPA = t.sin_mapa_cop;
+      if (t.espera_max_min) ESPERA_MOTO = t.espera_max_min;
       FACTOR_RUTA = Number(t.factor_ruta);
       calcular();
     });
@@ -482,8 +490,37 @@
     if (!b) return;
     var s = $(b.dataset.sec), abrir = s.style.display === 'none';
     s.style.display = abrir ? 'block' : 'none';
-    b.classList.toggle('ab', abrir); b.querySelector('i').textContent = abrir ? '▴' : '▾';
+    b.classList.toggle('ab', abrir); var f = b.querySelector('i'); if (f) f.textContent = abrir ? '▴' : '▾';
+    if (abrir && b.dataset.sec === 'actividad') pintarActividad();
   });
+  // ---------- Foto y calificacion en Mi cuenta ----------
+  var miCal = 'Cliente de Ya te llega';
+  function pintarCabecera() {
+    fotoPerfil.cabecera({ caja: $('pf-cab'), tabla: 'clientes', fila: cli, userId: user.id, detalle: miCal });
+  }
+  function cargarMiCalificacion() {
+    sb.rpc('mi_calificacion_cliente').then(function (r) {
+      if (!r || r.error) return;
+      var x = r.data && r.data[0];
+      miCal = (x && x.total) ? '★ ' + String(x.promedio).replace('.', ',') + ' · ' + x.total + (x.total === 1 ? ' calificación' : ' calificaciones') + ' de conductores' : 'Todavía sin calificaciones';
+      pintarCabecera();
+    }, function () {});
+  }
+  // ---------- Pedidos del dia y del mes (cuenta tambien los que quito del historial) ----------
+  function pintarActividad() {
+    var c = $('actividad'), mes = new Date(); mes.setHours(0, 0, 0, 0);
+    var dia = mes.getTime(); mes.setDate(1);
+    c.textContent = 'Cargando…';
+    sb.from('pedidos').select('precio_cop,estado,creado_en').eq('cliente_id', cli.id).gte('creado_en', mes.toISOString()).order('creado_en', { ascending: false }).then(function (r) {
+      if (r.error) { c.textContent = 'No se pudo cargar. Revisa tu internet.'; return; }
+      var ent = (r.data || []).filter(function (p) { return p.estado === 'entregado'; });
+      var hoy = (r.data || []).filter(function (p) { return new Date(p.creado_en).getTime() >= dia; });
+      function caja(n, v) { return '<div><small>' + n + '</small><b>' + v + '</b></div>'; }
+      c.innerHTML = '<div class="pf-cifras">' + caja('Pedidos hoy', hoy.length) +
+        caja('Entregados hoy', hoy.filter(function (p) { return p.estado === 'entregado'; }).length) +
+        caja('Entregados este mes', ent.length) + caja('Gastado este mes', fmt(ent.reduce(function (a, p) { return a + p.precio_cop; }, 0))) + '</div>';
+    }, function () { c.textContent = 'No se pudo cargar. Revisa tu internet.'; });
+  }
   // ---------- Datos ocultos en Mi cuenta ----------
   function equis(n) { return new Array(Math.max(0, n) + 1).join('x'); }
   function taparNombre(t) {   // "Carlos Pérez" -> "Carxxx Pxxxx"
@@ -497,12 +534,7 @@
     if (d.length < 4) return equis(d.length);
     return d.slice(0, 3) + ' ' + equis(Math.min(3, d.length - 3)) + (d.length > 6 ? ' ' + equis(d.length - 6) : '');
   }
-  function taparCorreo(t) {   // "carlos@gmail.com" -> "caxxxx@gmail.com"
-    var s = String(t || ''), i = s.indexOf('@');
-    if (i < 1) return equis(s.length);
-    var u = s.slice(0, i), deja = Math.min(2, u.length);
-    return u.slice(0, deja) + equis(u.length - deja) + s.slice(i);
-  }
+  function taparCorreo(t) { return tapar.correo(t); }   // solo se ven las iniciales
   function taparDireccion(d, ciudad) {   // "Calle 5 # 38-10" -> "Calle xxxxxxx, Cali"
     var p = String(d || '').trim().split(/\s+/), primero = p.shift() || '';
     return primero + (p.length ? ' ' + equis(Math.min(8, p.join('').length)) : '') + (ciudad ? ', ' + ciudad : '');
@@ -622,7 +654,7 @@
         $('reg').style.display = 'block';
         $('correo').value = user.email || '';
         $('aviso-correo').innerHTML =
-          'Entraste con <b>' + esc(user.email || '') + '</b>.<br>' +
+          'Entraste con <b>' + esc(taparCorreo(user.email)) + '</b>.<br>' +
           'Con este correo todavía no tienes cuenta de cliente.<br>' +
           'Si ya te habías registrado, fue con otro correo: sal y entra con ese, ' +
           'y vas directo a pedir sin volver a llenar nada.' +
@@ -1378,12 +1410,13 @@
     cargarTarifas();
     ponerAyudaWa();
     $('cl-correo2').textContent = taparCorreo(user.email);
-    // Datos tapados, como en los bancos: solo una pista para que el dueño los reconozca
-    $('datos').innerHTML = '<div class="dato"><span>Nombre</span><b>' + esc(taparNombre(cli.nombre)) + '</b></div>' +
-      '<div class="dato"><span>Celular</span><b>' + esc(taparCelular(cli.celular)) + '</b></div>' +
-      '<div class="dato"><span>Correo</span><b>' + esc(taparCorreo(cli.correo)) + '</b></div>' +
-      '<div class="dato"><span>Dirección</span><b>' + esc(taparDireccion(cli.direccion, cli.ciudad)) + '</b></div>' +
-      '<small class="dato-n">Por tu seguridad, tus datos se muestran ocultos.</small>';
+    pintarDatos();
+    editarDatos({ caja: $('datos-ed'), tabla: 'clientes', fila: cli, alGuardar: pintarDatos, campos: [
+      ['celular', 'Celular', function (v) { return /^3\d{9}$/.test(v); }, 'El celular tiene 10 números y empieza por 3.'],
+      ['direccion', 'Dirección de residencia', function (v) { return v.length >= 5; }, 'Escribe la dirección completa.'],
+      ['barrio', 'Barrio', function (v) { return v.length >= 3; }, 'Escribe el barrio.'],
+      ['ciudad', 'Ciudad', function (v) { return v.length >= 3; }, 'Escribe la ciudad.']] });
+    pintarCabecera(); cargarMiCalificacion();
     cargarPedidos();
     if (navigator.permissions && navigator.permissions.query && navigator.geolocation) {
       navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
@@ -1391,6 +1424,15 @@
       }, function () {});
     }
     setInterval(function () { if (!document.hidden) cargarPedidos(); }, 5000);
+  }
+
+  // Datos tapados, como en los bancos: solo una pista para que el dueño los reconozca
+  function pintarDatos() {
+    $('datos').innerHTML = '<div class="dato"><span>Nombre</span><b>' + esc(taparNombre(cli.nombre)) + '</b></div>' +
+      '<div class="dato"><span>Celular</span><b>' + esc(taparCelular(cli.celular)) + '</b></div>' +
+      '<div class="dato"><span>Correo</span><b>' + esc(taparCorreo(cli.correo)) + '</b></div>' +
+      '<div class="dato"><span>Dirección</span><b>' + esc(taparDireccion(cli.direccion, cli.ciudad)) + '</b></div>' +
+      '<small class="dato-n">Por tu seguridad, tus datos se muestran ocultos.</small>';
   }
 
   document.querySelectorAll('#chips .chip').forEach(function (b) {
@@ -1596,7 +1638,8 @@
     sb.from('pedidos').select('*').eq('cliente_id', cli.id).eq('oculto_cliente', false).order('creado_en', { ascending: false }).limit(20).then(function (r) {
       if (r.error) return;
       var ps = r.data || [];
-      var ids = ps.filter(activo).map(function (p) { return p.id; });
+      revisarEspera(ps);
+      var ids =ps.filter(activo).map(function (p) { return p.id; });
       var q = ids.length ? sb.from('codigos_entrega').select('*').in('pedido_id', ids) : Promise.resolve({ data: [] });
       // Calificaciones de los pedidos entregados (para saber cuales faltan)
       var ent = ps.filter(function (p) { return p.estado === 'entregado'; }).map(function (p) { return p.id; });
@@ -1609,6 +1652,17 @@
       });
     });
   }
+  // ---------- Si nadie toma el pedido, el servidor cierra la solicitud ----------
+  // Mientras se busca moto se le pide revisar cada 10 s; el reloj que manda es el del servidor
+  var ultRevision = 0;
+  function revisarEspera(ps) {
+    if (!ps.some(function (p) { return p.estado === 'nuevo'; }) || Date.now() - ultRevision < 10000) return;
+    ultRevision = Date.now();
+    sb.rpc('revisar_pedidos').then(function (r) { if (r && !r.error && r.data > 0) cargarPedidos(); }, function () {});
+  }
+  function sinConductor(p) { return !!p && p.estado === 'cancelado' && p.motivo_cierre === 'sin_conductor'; }
+  function etiqueta(p) { return sinConductor(p) ? 'Sin conductores' : (ETQ[p.estado] || p.estado); }
+
   // ---------- Seguir la moto EN VIVO: se mueve, deja su recorrido y avisa cuando llega ----------
   var mapS = null, S = nuevoSeg(null);
   function nuevoSeg(id) {
@@ -1837,6 +1891,8 @@
     });
     if (primeraMirada) { primeraMirada = false; return; }  // al abrir no suena
     if (cambio) sonarAviso();
+    // No se encontro moto: se lleva al cliente a Pedir para que vea el aviso
+    if (sinConductor(cambio)) { verForm = false; irA('pedir'); window.scrollTo(0, 0); }
   }
 
   // ---------- Pedido en curso en la pantalla Pedir ----------
@@ -1852,6 +1908,9 @@
   }
   function elegirFoco(ps) {
     var cerrados = leerCerrados();
+    // La solicitud que se cerro sin conductor se avisa primero, hasta que el cliente la cierre (o 3 horas)
+    var sc = ps.filter(function (p) { return sinConductor(p) && cerrados.indexOf(p.id) < 0 && Date.now() - new Date(p.actualizado_en || p.creado_en).getTime() < 3 * 3600000; })[0];
+    if (sc) return sc;
     var act = ps.filter(activo)[0];
     if (act) return act;
     var ent = ps[0];
@@ -1861,7 +1920,7 @@
   }
   function mostrarFoco(foco) {
     var hay = !!foco, form = !hay || verForm;
-    $('curso').querySelector('h1').textContent = (hay && foco.estado === 'entregado') ? '¡Tu pedido fue entregado!' : 'Tu pedido';
+    $('curso').querySelector('h1').textContent = (hay && foco.estado === 'entregado') ? '¡Tu pedido fue entregado!' : sinConductor(foco) ? 'No encontramos conductores' : 'Tu pedido';
     $('curso').style.display = form ? 'none' : 'block';
     $('formu').style.display = form ? 'block' : 'none';
     $('volver-b').style.display = (hay && verForm) ? 'block' : 'none';
@@ -1909,7 +1968,7 @@
     if (foco && foco.estado === 'entregado' && !cierreDe[foco.id]) cierreDe[foco.id] = Date.now() + ESPERA_CIERRE * 1000;
     // En Mis pedidos, el pedido en curso queda como un aviso corto (todo se ve en Pedir)
     var resto = ps.filter(function (p) { return !foco || p.id !== foco.id; });
-    var aviso = foco ? '<div class="ped-mini"><b>' + esc(ETQ[foco.estado] || foco.estado) + '</b> · ' + esc(SNOM[foco.servicio] || foco.servicio) +
+    var aviso = foco ? '<div class="ped-mini"><b>' + esc(etiqueta(foco)) + '</b> · ' + esc(SNOM[foco.servicio] || foco.servicio) +
       ' · ' + fmt(foco.precio_cop) + '<br><button type="button" data-irpedir="1">Ver mi pedido</button></div>' : '';
     // El historial va cerrado: se despliega con un clic
     if (!resto.length) { l.innerHTML = aviso || '<div class="vacio">Todavía no tienes pedidos.</div>'; }
@@ -1923,15 +1982,21 @@
         var c = r && !r.error && r.data && r.data[0];
         if (!c || !c.celular) return;
         contactos[p.id] = c;
-        var el = document.getElementById('ct-' + p.id);
-        if (el) el.innerHTML = contactoHtml(c);
+        function poner() { var el = document.getElementById('ct-' + p.id); if (el) el.innerHTML = contactoHtml(c); }
+        poner();
+        // La foto del conductor, para que el cliente sepa quien le lleva el pedido
+        fotoPerfil.dePedido(p.id).then(function (u) { if (u) { c.foto = u; poner(); } });
       }, function () {});
     });
   }
   function tarjeta(p, cods, enCurso) {
       var cl = p.estado === 'entregado' ? ' v' : p.estado === 'cancelado' ? ' r' : '';
       var cod = (activo(p) && cods[p.id]) ? '<div class="cod">Tu código de entrega<b>' + esc(cods[p.id]) + '</b>Dáselo al conductor cuando te entregue.</div>' : '';
-      var can = p.estado === 'nuevo' ? '<br><button type="button" data-can="' + p.id + '">Cancelar pedido</button>' : '';
+      var can = p.estado === 'nuevo' ? '<br><small>Si en ' + ESPERA_MOTO + ' minutos ningún conductor lo toma, la solicitud se cierra sola y puedes pedir otra vez.</small>' +
+        '<br><button type="button" data-can="' + p.id + '">Cancelar pedido</button>' : '';
+      // Cerrada por falta de conductores: mensaje claro y boton para abrir otra solicitud
+      if (sinConductor(p) && enCurso) can = '<div class="sin-moto"><b>No encontramos conductores disponibles.</b>Pasaron ' + ESPERA_MOTO + ' minutos y cerramos esta solicitud. No tienes que pagar nada. Haz una nueva cuando quieras.</div>' +
+        '<button type="button" class="otro-b" data-cerrar="' + p.id + '" data-nuevo="1">Pedir otra vez</button>';
       var ct = (activo(p) && p.motero_id) ? '<div id="ct-' + p.id + '">' + (contactos[p.id] ? contactoHtml(contactos[p.id]) : '') + '</div>' : '';
       cod = ct + cod;
       // La foto abierta se vuelve a pintar en cada actualizacion: solo se cierra si el cliente la cierra
@@ -1940,7 +2005,7 @@
       var fot = (!enCurso && p.estado === 'entregado' && p.foto_entrega) ? '<br><button type="button" class="vfoto" data-foto="' + esc(p.foto_entrega) + '" data-id="' + p.id + '">' +
         (ab ? 'Cerrar la foto' : 'Ver la foto de la entrega') + '</button><div class="fent" id="fent-' + p.id + '">' +
         (ab ? '<img src="' + esc(ab) + '" alt="Foto de la entrega">' : '') + '</div>' : '';
-      return '<div class="ped"><span class="est' + cl + '">' + esc(ETQ[p.estado] || p.estado) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
+      return '<div class="ped"><span class="est' + cl + '">' + esc(etiqueta(p)) + '</span><br><b>' + esc(SNOM[p.servicio] || p.servicio) + '</b> · ' + (p.forma_pago === 'nequi' ? 'Nequi' : 'Efectivo') + ' · ' + fmt(p.precio_cop) +
         '<br>Recoger: ' + esc(p.direccion_recogida) + (p.barrio_recogida ? ', ' + esc(p.barrio_recogida) : '') +
         '<br>Entregar: ' + esc(p.direccion_entrega) + (p.barrio_entrega ? ', ' + esc(p.barrio_entrega) : '') + cod + can + fot +
         (enCurso ? califHtml(p) + cerrarHtml(p) : califHtml(p) + borrarHtml(p)) + '</div>';
@@ -2023,6 +2088,7 @@
     }
     var otro = e.target.closest && (e.target.closest('[data-otro]') || e.target.closest('[data-cerrar]'));
     if (otro) {
+      if (otro.dataset.nuevo) { cerrarFoco(otro.dataset.cerrar); verForm = true; irA('pedir'); cargarPedidos(); window.scrollTo(0, 0); return; }
       if (otro.dataset.cerrar) { volverAlInicio(otro.dataset.cerrar, false); return; }
       var fid = otro.closest('#curso') ? focoId : null;
       if (fid) cerrarFoco(fid);
@@ -2061,7 +2127,8 @@
     var n = String(c.celular || '').replace(/\D/g, '');
     if (n.length === 10) n = '57' + n;
     var msg = encodeURIComponent('Hola, soy tu cliente de Ya te llega.');
-    return '<div class="contacto"><span class="av">' + esc((c.nombre || '?').charAt(0).toUpperCase()) + '</span>' +
+    return '<div class="contacto">' + (c.foto ? '<span class="av foto-c"><img src="' + esc(c.foto) + '" alt="Foto de tu conductor"></span>'
+                                             : '<span class="av">' + esc((c.nombre || '?').charAt(0).toUpperCase()) + '</span>') +
       '<div class="ct-n"><b>' + esc(c.nombre || 'Tu conductor') + '</b><small>Tu conductor</small></div>' +
       '<a class="ct-b" href="tel:+' + n + '" aria-label="Llamar" title="Llamar">' + ICO_TEL + '</a>' +
       '<a class="ct-b wa" href="https://wa.me/' + n + '?text=' + msg + '" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">' + ICO_WA + '</a></div>';

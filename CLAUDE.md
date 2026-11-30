@@ -104,6 +104,43 @@ Tablas: `clientes`, `moteros` (= conductores), `pedidos`, `codigos_entrega`,
 - El botón de WhatsApp de ayuda sale solo si `AYUDA_WA` (en
   `cliente-prueba.html`) tiene un número de Ya te llega (no personal).
 
+### Incidencias automáticas (script 18)
+
+- `incidencias` se llena sola: «Pedido no tomado», «Pedido cancelado»,
+  «Llegó tarde», «Mala calificación» y «Novedad: …» (el conductor, con
+  `reportar_novedad`; máximo 5 por pedido). Las automáticas llevan `clave`
+  para no repetirse. Un error al anotarlas no frena el pedido: queda en
+  `auditoria`.
+- Un pedido sin conductor se cierra a los `tarifas.espera_max_min` minutos
+  (`cancelado`, `motivo_cierre = 'sin_conductor'`) y ya no se puede tomar.
+  «Llegó tarde» salta a los `tarifas.tarde_min` desde `aceptado_en`.
+- `revisar_pedidos()` hace ambas cosas: corre cada minuto con `pg_cron` y
+  también la piden las copias de prueba mientras están abiertas.
+- El tope de 5 en 24 h de `pedir_ayuda` cuenta solo mensajes «Ayuda: …».
+
+### Perfiles (script 19)
+
+- `perfil.js` (solo copias de prueba): foto, datos tapados, editar datos y
+  contraseña. Al pasar a producción hay que agregarlo igual que `sonido.js`.
+- `foto_perfil` en `clientes` y `moteros`, archivo
+  `<auth.uid()>/perfil-….jpg`. La otra persona la ve solo con el pedido en
+  curso (`foto_contraparte` y regla `perfil_contraparte_lee`).
+- `calificaciones_cliente`: el conductor califica con `calificar_cliente`;
+  el cliente ve su promedio con `mi_calificacion_cliente`.
+- `pedir_ayuda_conductor`: llega a Incidencias.
+
+### Menú del conductor (copia de prueba)
+
+- `conductor-menu.js` y `conductor-menu.css`: menú oscuro (ganancias,
+  recorridos, configuración, guías, seguridad, ayuda). Se cierra solo cuando
+  entra un pedido.
+- `textos-conductor.js`: políticas de uso (borrador, falta revisión legal),
+  guías y consejos.
+- Meta diaria, app de navegación, tema del mapa y contacto de confianza se
+  guardan solo en el celular.
+- Al pasar a producción van juntos: `perfil.js`, `textos-conductor.js`,
+  `conductor-menu.js` y `conductor-menu.css`.
+
 ### Cómo cambiar la base de datos
 
 1. Avisar al dueño y esperar su OK.
